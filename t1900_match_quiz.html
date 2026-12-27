@@ -41,12 +41,13 @@
   .board { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 10px; }
   .board.hidden { display: none; }
   .col { display: flex; flex-direction: column; gap: 7px; min-height: 0; }
-  .card { flex: 1; min-height: 0; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 8px 10px; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; overflow: hidden; }
+  .card { flex: 1; min-height: 0; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 8px 10px; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; overflow: hidden; position: relative; }
   .card.en { font-size: clamp(0.98rem, 4.2vw, 1.22rem); font-weight: 800; }
   .card.ja { font-size: clamp(0.72rem, 3.1vw, 0.88rem); font-weight: 600; line-height: 1.32; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .card.selected { border-color: var(--accent); background: rgba(56,189,248,0.15); }
   .card.matched { border-color: var(--ok); background: var(--ok-bg); opacity: 0.22; pointer-events: none; }
   .card.wrong { border-color: var(--err); background: var(--err-bg); animation: shake 0.32s ease; }
+  .weak-badge { position: absolute; top: 5px; right: 6px; font-size: 0.65rem; font-weight: 800; background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); padding: 1px 5px; border-radius: 999px; }
   .quiz-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; overflow-y: auto; }
   .quiz-wrap.hidden { display: none; }
   .prompt-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 14px 16px; text-align: center; }
@@ -79,8 +80,9 @@
   .result-box .k { font-size: 0.7rem; color: var(--muted); }
   .result-box .v { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
   .review-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-  .review-item { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; }
+  .review-item { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .review-item .en { font-weight: 800; color: var(--accent); }
+  .review-item .cnt { font-size: 0.72rem; font-weight: 800; color: #fca5a5; white-space: nowrap; }
   .modal-actions { display: flex; gap: 8px; }
   .btn-primary { flex: 1; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0b1120; border: none; border-radius: 12px; padding: 12px; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
   .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
@@ -148,30 +150,82 @@
 <script>
 const WORD_META = [{"id": 1, "en": "concern", "ja": "〔受身形で〕心配している；〔受身形で〕（～に）関係する（with）；に関連する", "pos": "vi", "jaLen": 39, "enLen": 7}, {"id": 2, "en": "challenge", "ja": "に異議を唱える；（人）に挑む", "pos": "n", "jaLen": 14, "enLen": 9}, {"id": 3, "en": "depend", "ja": "頼る；～次第である", "pos": "n", "jaLen": 9, "enLen": 6}, {"id": 4, "en": "found", "ja": "を設立する；（理論など）を（～に基づいて）築く（on）", "pos": "vt", "jaLen": 27, "enLen": 5}, {"id": 5, "en": "idea", "ja": "考え，思いつき；理解；見解；概念", "pos": "n", "jaLen": 16, "enLen": 4}, {"id": 6, "en": "accord", "ja": "一致；合意，協定", "pos": "n", "jaLen": 8, "enLen": 6}, {"id": 7, "en": "influence", "ja": "影響（力）", "pos": "n", "jaLen": 5, "enLen": 9}, {"id": 8, "en": "statement", "ja": "声明；主張；明細書", "pos": "adj", "jaLen": 9, "enLen": 9}, {"id": 9, "en": "major", "ja": "主要な；大きい（ほうの）；長調の", "pos": "n", "jaLen": 16, "enLen": 5}, {"id": 10, "en": "despite", "ja": "～にもかかわらず（≒ in spite of）", "pos": "prep", "jaLen": 23, "enLen": 7}, {"id": 11, "en": "imagine", "ja": "（を）想像する；（を）推測する", "pos": "vt", "jaLen": 15, "enLen": 7}, {"id": 12, "en": "occur", "ja": "起こる；心に浮かぶ；現れる", "pos": "n", "jaLen": 13, "enLen": 5}, {"id": 13, "en": "express", "ja": "を表す，述べる", "pos": "n", "jaLen": 7, "enLen": 7}, {"id": 14, "en": "advance", "ja": "を進歩させる；を進める；進歩する；進む", "pos": "vt", "jaLen": 19, "enLen": 7}, {"id": 15, "en": "determine", "ja": "を決定する；を正確に知る", "pos": "vt", "jaLen": 12, "enLen": 9}, {"id": 16, "en": "communicate", "ja": "（～と）情報交換をする（with）；を伝達する", "pos": "vt", "jaLen": 23, "enLen": 11}, {"id": 17, "en": "regard", "ja": "を見なす；を見る；を評価する", "pos": "vt", "jaLen": 14, "enLen": 6}, {"id": 18, "en": "opportunity", "ja": "機会（≒ chance）", "pos": "n", "jaLen": 12, "enLen": 11}, {"id": 19, "en": "medium", "ja": "（情報伝達の）媒体；手段", "pos": "n", "jaLen": 12, "enLen": 6}, {"id": 20, "en": "account", "ja": "説明；勘定；口座", "pos": "n", "jaLen": 8, "enLen": 7}, {"id": 21, "en": "function", "ja": "機能；関数", "pos": "n", "jaLen": 5, "enLen": 8}, {"id": 22, "en": "site", "ja": "用地，場所；跡地；（ウェブ）サイト", "pos": "n", "jaLen": 17, "enLen": 4}, {"id": 23, "en": "aspect", "ja": "（物事の）側面；観点；様相", "pos": "n", "jaLen": 13, "enLen": 6}, {"id": 24, "en": "instance", "ja": "（具体的な）例，実例；（特定の）場合", "pos": "adj", "jaLen": 18, "enLen": 8}, {"id": 25, "en": "significant", "ja": "重要な，重大な；意義深い", "pos": "adj", "jaLen": 12, "enLen": 11}, {"id": 26, "en": "novel", "ja": "斬新な，目新しい", "pos": "adj", "jaLen": 8, "enLen": 5}, {"id": 27, "en": "maintain", "ja": "を維持する；と主張する；を養う", "pos": "vt", "jaLen": 15, "enLen": 8}, {"id": 28, "en": "survey", "ja": "を調査する；をじろじろ見る；を概観する", "pos": "vt", "jaLen": 19, "enLen": 6}, {"id": 29, "en": "conduct", "ja": "（調査・実験など）を実施する；を導く", "pos": "vt", "jaLen": 18, "enLen": 7}, {"id": 30, "en": "attempt", "ja": "を試みる，企てる", "pos": "n", "jaLen": 8, "enLen": 7}, {"id": 31, "en": "reveal", "ja": "を明らかにする；を見せる", "pos": "vt", "jaLen": 12, "enLen": 6}, {"id": 32, "en": "define", "ja": "を定義する；を明確にする", "pos": "vt", "jaLen": 12, "enLen": 6}, {"id": 33, "en": "wind", "ja": "（ねじなど）を巻く；（道などが）曲がりくねる；巻きつく", "pos": "vi", "jaLen": 27, "enLen": 4}, {"id": 34, "en": "assume", "ja": "を当然のことと思う，と仮定する；（権力など）を手に入れる；（責任など）を引き受ける", "pos": "vt", "jaLen": 41, "enLen": 6}, {"id": 35, "en": "struggle", "ja": "闘い；懸命の努力", "pos": "n", "jaLen": 8, "enLen": 8}, {"id": 36, "en": "consequence", "ja": "〔通例～s〕結果；重大性", "pos": "n", "jaLen": 12, "enLen": 11}, {"id": 37, "en": "gene", "ja": "遺伝子", "pos": "n", "jaLen": 3, "enLen": 4}, {"id": 38, "en": "track", "ja": "跡；軌道；【米】（鉄道の）番線；走路", "pos": "n", "jaLen": 18, "enLen": 5}, {"id": 39, "en": "cognitive", "ja": "認知の", "pos": "adj", "jaLen": 3, "enLen": 9}, {"id": 40, "en": "ideal", "ja": "理想的な；観念的な", "pos": "adj", "jaLen": 9, "enLen": 5}, {"id": 41, "en": "vast", "ja": "莫大な；広大な", "pos": "adj", "jaLen": 7, "enLen": 4}, {"id": 42, "en": "familiar", "ja": "精通している；よく知られている", "pos": "n", "jaLen": 15, "enLen": 8}, {"id": 43, "en": "actual", "ja": "実際の，現実の", "pos": "adj", "jaLen": 7, "enLen": 6}, {"id": 44, "en": "willing", "ja": "いとわない，かまわないと思う", "pos": "n", "jaLen": 14, "enLen": 7}, {"id": 45, "en": "whereas", "ja": "～するのに（対し），～する一方", "pos": "prep", "jaLen": 15, "enLen": 7}, {"id": 46, "en": "vary", "ja": "さまざまである；変わる；を変える", "pos": "adj", "jaLen": 16, "enLen": 4}, {"id": 47, "en": "engage", "ja": "を従事させる；を（～として）雇う（as）；（～に）従事する（in / with）", "pos": "vt", "jaLen": 40, "enLen": 6}, {"id": 48, "en": "adopt", "ja": "を採用する；（態度など）をとる；を養子にする", "pos": "vt", "jaLen": 22, "enLen": 5}, {"id": 49, "en": "preserve", "ja": "を保存する；を保持する；を保護する", "pos": "vt", "jaLen": 17, "enLen": 8}, {"id": 50, "en": "address", "ja": "（問題など）に対処する；に演説する；（手紙など）を（～宛てに）出す（to）", "pos": "vt", "jaLen": 37, "enLen": 7}, {"id": 51, "en": "principle", "ja": "原則，原理；主義，信条", "pos": "n", "jaLen": 11, "enLen": 9}, {"id": 52, "en": "circumstance", "ja": "〔通例～s〕状況，事情；境遇", "pos": "n", "jaLen": 14, "enLen": 12}, {"id": 53, "en": "campaign", "ja": "運動；軍事行動", "pos": "n", "jaLen": 7, "enLen": 8}, {"id": 54, "en": "crisis", "ja": "危機", "pos": "n", "jaLen": 2, "enLen": 6}, {"id": 55, "en": "court", "ja": "裁判所，法廷；裁判；宮廷；中庭", "pos": "n", "jaLen": 15, "enLen": 5}, {"id": 56, "en": "conscious", "ja": "意識して，気づいて（≒ aware）", "pos": "adj", "jaLen": 18, "enLen": 9}, {"id": 57, "en": "capable", "ja": "能力がある；有能な", "pos": "adj", "jaLen": 9, "enLen": 7}, {"id": 58, "en": "firm", "ja": "確固たる；堅固な；安定した", "pos": "n", "jaLen": 13, "enLen": 4}, {"id": 59, "en": "constant", "ja": "絶え間ない；一定の", "pos": "adj", "jaLen": 9, "enLen": 8}, {"id": 60, "en": "severe", "ja": "（人・規律・事態・天気などが）厳しい；猛烈な", "pos": "adj", "jaLen": 22, "enLen": 6}, {"id": 61, "en": "educate", "ja": "を教育する；に教える；（能力など）を養う", "pos": "vt", "jaLen": 20, "enLen": 7}, {"id": 62, "en": "conclude", "ja": "と結論づける；を締めくくる；を締結する", "pos": "vt", "jaLen": 19, "enLen": 8}, {"id": 63, "en": "perceive", "ja": "に気づく；を知覚する；を理解する", "pos": "vt", "jaLen": 16, "enLen": 8}, {"id": 64, "en": "imply", "ja": "を暗に意味する；を必然的に伴う", "pos": "vt", "jaLen": 15, "enLen": 5}, {"id": 65, "en": "handle", "ja": "を処理する，扱う；を論じる；を商う", "pos": "vt", "jaLen": 17, "enLen": 6}, {"id": 66, "en": "appeal", "ja": "訴える；抗議する；（上級審に）上訴する", "pos": "vi", "jaLen": 19, "enLen": 6}, {"id": 67, "en": "deny", "ja": "を否定する；を拒む", "pos": "vt", "jaLen": 9, "enLen": 4}, {"id": 68, "en": "favor", "ja": "に賛成する；を好む；をひいきする", "pos": "vt", "jaLen": 16, "enLen": 5}, {"id": 69, "en": "instruction", "ja": "〔通例～s〕指示；〔～s〕（製品の）使用書", "pos": "n", "jaLen": 21, "enLen": 11}, {"id": 70, "en": "religion", "ja": "宗教；信条；信仰（心）", "pos": "n", "jaLen": 11, "enLen": 8}, {"id": 71, "en": "neighborhood", "ja": "地域；近所", "pos": "n", "jaLen": 5, "enLen": 12}, {"id": 72, "en": "presence", "ja": "存在；出席；面前", "pos": "n", "jaLen": 8, "enLen": 8}, {"id": 73, "en": "outcome", "ja": "結果（≒ result）；成果", "pos": "n", "jaLen": 15, "enLen": 7}, {"id": 74, "en": "trait", "ja": "特性（≒ feature）", "pos": "n", "jaLen": 13, "enLen": 5}, {"id": 75, "en": "dialect", "ja": "方言", "pos": "n", "jaLen": 2, "enLen": 7}, {"id": 76, "en": "norm", "ja": "規範；標準", "pos": "n", "jaLen": 5, "enLen": 4}, {"id": 77, "en": "linguistic", "ja": "言語の，言語学の", "pos": "adj", "jaLen": 8, "enLen": 10}, {"id": 78, "en": "annual", "ja": "年1回の，例年の；1年間の", "pos": "adj", "jaLen": 13, "enLen": 6}, {"id": 79, "en": "civil", "ja": "市民の；民間の；民事の（⇔ criminal 刑事の）", "pos": "n", "jaLen": 27, "enLen": 5}, {"id": 80, "en": "superior", "ja": "よりすぐれた（⇔ inferior ⇒ 1092）", "pos": "n", "jaLen": 25, "enLen": 8}, {"id": 81, "en": "virtual", "ja": "仮想の；事実上の", "pos": "adj", "jaLen": 8, "enLen": 7}, {"id": 82, "en": "immediate", "ja": "即座の；当面の；すぐそばの；直接の", "pos": "n", "jaLen": 17, "enLen": 9}, {"id": 83, "en": "crucial", "ja": "重要な", "pos": "adj", "jaLen": 3, "enLen": 7}, {"id": 84, "en": "interpret", "ja": "を解釈する；（を）通訳する", "pos": "vt", "jaLen": 13, "enLen": 9}, {"id": 85, "en": "obtain", "ja": "を得る", "pos": "n", "jaLen": 3, "enLen": 6}, {"id": 86, "en": "grant", "ja": "（人）に（許可・権利など）を与える；を認める", "pos": "adj", "jaLen": 22, "enLen": 5}, {"id": 87, "en": "differ", "ja": "異なる", "pos": "vi", "jaLen": 3, "enLen": 6}, {"id": 88, "en": "credit", "ja": "（功績など）を（～に）帰する（to）；を信じる", "pos": "vt", "jaLen": 23, "enLen": 6}, {"id": 89, "en": "arise", "ja": "生じる", "pos": "vi", "jaLen": 3, "enLen": 5}, {"id": 90, "en": "regret", "ja": "を後悔する", "pos": "vt", "jaLen": 5, "enLen": 6}, {"id": 91, "en": "rush", "ja": "急いで行く；性急に行動する；をせき立てる", "pos": "vt", "jaLen": 20, "enLen": 4}, {"id": 92, "en": "fascinate", "ja": "を魅了する", "pos": "vt", "jaLen": 5, "enLen": 9}, {"id": 93, "en": "arrange", "ja": "の段取りをつける；を手配する；を配置する", "pos": "vt", "jaLen": 20, "enLen": 7}, {"id": 94, "en": "confirm", "ja": "を確認する；を裏づける", "pos": "vt", "jaLen": 11, "enLen": 7}, {"id": 95, "en": "budget", "ja": "予算；経費", "pos": "n", "jaLen": 5, "enLen": 6}, {"id": 96, "en": "alarm", "ja": "不安，恐れ；警報装置", "pos": "n", "jaLen": 10, "enLen": 5}, {"id": 97, "en": "minister", "ja": "大臣；（プロテスタント系の）聖職者", "pos": "n", "jaLen": 17, "enLen": 8}, {"id": 98, "en": "fellow", "ja": "仲間，同僚；同級生；男", "pos": "n", "jaLen": 11, "enLen": 6}, {"id": 99, "en": "depression", "ja": "憂うつ；うつ病；不況；低気圧", "pos": "n", "jaLen": 14, "enLen": 10}, {"id": 100, "en": "discipline", "ja": "規律，しつけ；訓練；懲戒；学問分野", "pos": "n", "jaLen": 17, "enLen": 10}, {"id": 101, "en": "hypothesis", "ja": "仮説；憶測", "pos": "n", "jaLen": 5, "enLen": 10}, {"id": 102, "en": "physician", "ja": "【主に米】 医師（≒ doctor）；内科医", "pos": "n", "jaLen": 22, "enLen": 9}, {"id": 103, "en": "prime", "ja": "主要な，最も重要な；最適な；極上の", "pos": "n", "jaLen": 17, "enLen": 5}, {"id": 104, "en": "distinct", "ja": "明らかに異なる；明瞭な", "pos": "vi", "jaLen": 11, "enLen": 8}, {"id": 105, "en": "conventional", "ja": "従来の；月並みな", "pos": "adj", "jaLen": 8, "enLen": 12}, {"id": 106, "en": "flexible", "ja": "融通の利く，柔軟な", "pos": "adj", "jaLen": 9, "enLen": 8}, {"id": 107, "en": "visible", "ja": "（目に）見える（⇔ invisible 見えない）；明白な", "pos": "adj", "jaLen": 29, "enLen": 7}, {"id": 108, "en": "precise", "ja": "正確な（≒ exact）；精密な；まさにその", "pos": "n", "jaLen": 22, "enLen": 7}, {"id": 109, "en": "latter", "ja": "後者の（⇔ former 前者の），後半の", "pos": "n", "jaLen": 21, "enLen": 6}, {"id": 110, "en": "commit", "ja": "〔commit oneselfまたは受身形で〕献身する；（罪など）を犯す；を投入する", "pos": "vt", "jaLen": 42, "enLen": 6}, {"id": 111, "en": "stimulate", "ja": "を刺激する", "pos": "vt", "jaLen": 5, "enLen": 9}, {"id": 112, "en": "abandon", "ja": "を捨てる；を放棄する，断念する", "pos": "vt", "jaLen": 15, "enLen": 7}, {"id": 113, "en": "bother", "ja": "を悩ます；（～を）気にかける（about / with）", "pos": "n", "jaLen": 28, "enLen": 6}, {"id": 114, "en": "breed", "ja": "を繁殖させる，育てる；繁殖する", "pos": "vt", "jaLen": 15, "enLen": 5}, {"id": 115, "en": "convey", "ja": "を伝える；を運ぶ，運搬する", "pos": "vt", "jaLen": 13, "enLen": 6}, {"id": 116, "en": "puzzle", "ja": "を当惑させる", "pos": "vt", "jaLen": 6, "enLen": 6}, {"id": 117, "en": "disturb", "ja": "をかき乱す；を妨害する；を動揺させる", "pos": "vt", "jaLen": 18, "enLen": 7}, {"id": 118, "en": "cope", "ja": "うまく処理する", "pos": "vi", "jaLen": 7, "enLen": 4}, {"id": 119, "en": "suspect", "ja": "ではないかと思う；（人）を疑う", "pos": "n", "jaLen": 15, "enLen": 7}, {"id": 120, "en": "frighten", "ja": "（人）を怖がらせる", "pos": "n", "jaLen": 9, "enLen": 8}, {"id": 121, "en": "eliminate", "ja": "を取り除く", "pos": "n", "jaLen": 5, "enLen": 9}, {"id": 122, "en": "ease", "ja": "を軽減する；和らぐ；緩む", "pos": "vt", "jaLen": 12, "enLen": 4}, {"id": 123, "en": "sequence", "ja": "連続；一連（のもの）", "pos": "n", "jaLen": 10, "enLen": 8}, {"id": 124, "en": "burden", "ja": "負担；（重い）義務；積み荷", "pos": "n", "jaLen": 13, "enLen": 6}, {"id": 125, "en": "clue", "ja": "（～の）手がかり（to / about）；（パズルの）ヒント", "pos": "n", "jaLen": 30, "enLen": 4}, {"id": 126, "en": "territory", "ja": "領土；（活動の）領域；（動物の）テリトリー", "pos": "adj", "jaLen": 21, "enLen": 9}, {"id": 127, "en": "boundary", "ja": "境界（線）；〔通例～ries〕限界", "pos": "adj", "jaLen": 17, "enLen": 8}, {"id": 128, "en": "habitat", "ja": "生息地；（人の）居住地", "pos": "n", "jaLen": 11, "enLen": 7}, {"id": 129, "en": "conservation", "ja": "（動植物などの）保護；保存", "pos": "n", "jaLen": 13, "enLen": 12}, {"id": 130, "en": "cooperation", "ja": "協力，共同", "pos": "n", "jaLen": 5, "enLen": 11}, {"id": 131, "en": "patent", "ja": "特許（権）；特許品", "pos": "adj", "jaLen": 9, "enLen": 6}, {"id": 132, "en": "dialogue", "ja": "対話，会話；意見の交換", "pos": "n", "jaLen": 11, "enLen": 8}, {"id": 133, "en": "reputation", "ja": "評判；名声", "pos": "n", "jaLen": 5, "enLen": 10}, {"id": 134, "en": "verbal", "ja": "言葉の；口頭での；動詞の", "pos": "adj", "jaLen": 12, "enLen": 6}, {"id": 135, "en": "internal", "ja": "内部の（⇔ external ⇒ 989）；国内の；内面的な", "pos": "adj", "jaLen": 30, "enLen": 8}, {"id": 136, "en": "principal", "ja": "主要な；資本金の", "pos": "adj", "jaLen": 8, "enLen": 9}, {"id": 137, "en": "sophisticated", "ja": "高性能の，精巧な；洗練された", "pos": "n", "jaLen": 14, "enLen": 13}, {"id": 138, "en": "rational", "ja": "理性的な；合理的な", "pos": "adj", "jaLen": 9, "enLen": 8}, {"id": 139, "en": "relevant", "ja": "関係がある；適切な", "pos": "adj", "jaLen": 9, "enLen": 8}, {"id": 140, "en": "intense", "ja": "強烈な；熱烈な", "pos": "adj", "jaLen": 7, "enLen": 7}, {"id": 141, "en": "mere", "ja": "単なる，ほんの", "pos": "n", "jaLen": 7, "enLen": 4}, {"id": 142, "en": "forth", "ja": "前へ，先へ；それ以降", "pos": "n", "jaLen": 10, "enLen": 5}, {"id": 143, "en": "discourage", "ja": "（人）にやる気をなくさせる；を落胆させる（⇔ encourage ⇒ 30）", "pos": "vt", "jaLen": 38, "enLen": 10}, {"id": 144, "en": "detect", "ja": "を感知する；を見つけ出す；に気づく", "pos": "vt", "jaLen": 17, "enLen": 6}, {"id": 145, "en": "urge", "ja": "に（強く）促す；を強く主張する；を駆り立てる", "pos": "vt", "jaLen": 22, "enLen": 4}, {"id": 146, "en": "lend", "ja": "を貸す（⇔ borrow を借りる）；（人）に（助言・援助など）を与える", "pos": "n", "jaLen": 36, "enLen": 4}, {"id": 147, "en": "isolate", "ja": "を孤立させる", "pos": "vt", "jaLen": 6, "enLen": 7}, {"id": 148, "en": "accompany", "ja": "に同行する；に付随する", "pos": "vi", "jaLen": 11, "enLen": 9}, {"id": 149, "en": "acknowledge", "ja": "（事実など）を認める（≒ admit ⇒ 406）；に謝意を表す", "pos": "n", "jaLen": 32, "enLen": 11}, {"id": 150, "en": "admire", "ja": "に（～のことで）敬服［感心］する（for）", "pos": "n", "jaLen": 21, "enLen": 6}, {"id": 151, "en": "evaluate", "ja": "を評価する；を査定する", "pos": "vt", "jaLen": 11, "enLen": 8}, {"id": 152, "en": "declare", "ja": "を宣言する；を申告する", "pos": "vt", "jaLen": 11, "enLen": 7}, {"id": 153, "en": "attribute", "ja": "（結果など）を（～に）帰する（to）", "pos": "vt", "jaLen": 18, "enLen": 9}, {"id": 154, "en": "bury", "ja": "を埋める；を埋葬する；を隠す", "pos": "vt", "jaLen": 14, "enLen": 4}, {"id": 155, "en": "reform", "ja": "を改革する；を改心させる", "pos": "vt", "jaLen": 12, "enLen": 6}, {"id": 156, "en": "sustain", "ja": "を持続させる；を支える", "pos": "vt", "jaLen": 11, "enLen": 7}, {"id": 157, "en": "assign", "ja": "を割り当てる；を（～に）配属する（to）", "pos": "vt", "jaLen": 20, "enLen": 6}, {"id": 158, "en": "mission", "ja": "使命；（外交）使節団；布教", "pos": "n", "jaLen": 13, "enLen": 7}, {"id": 159, "en": "elite", "ja": "〔通例the ～〕〔集合的に〕エリート", "pos": "adj", "jaLen": 19, "enLen": 5}, {"id": 160, "en": "globe", "ja": "地球（≒ earth）；世界；球", "pos": "n", "jaLen": 16, "enLen": 5}, {"id": 161, "en": "haven", "ja": "避難所，保護区；港", "pos": "n", "jaLen": 9, "enLen": 5}, {"id": 162, "en": "row", "ja": "列；（建物が並ぶ）通り", "pos": "n", "jaLen": 11, "enLen": 3}, {"id": 163, "en": "divorce", "ja": "離婚；分離", "pos": "n", "jaLen": 5, "enLen": 7}, {"id": 164, "en": "sector", "ja": "（社会・経済などの）部門，セクター；（都市内の）地域", "pos": "n", "jaLen": 26, "enLen": 6}, {"id": 165, "en": "primate", "ja": "霊長目の動物", "pos": "n", "jaLen": 6, "enLen": 7}, {"id": 166, "en": "usage", "ja": "（使）用法；語法；習慣", "pos": "n", "jaLen": 11, "enLen": 5}, {"id": 167, "en": "liberal", "ja": "自由主義の；寛大な；一般教養の", "pos": "adj", "jaLen": 15, "enLen": 7}, {"id": 168, "en": "federal", "ja": "連邦（政府）の", "pos": "adj", "jaLen": 7, "enLen": 7}, {"id": 169, "en": "subtle", "ja": "微妙な；（気体などが）希薄な", "pos": "adj", "jaLen": 14, "enLen": 6}, {"id": 170, "en": "marine", "ja": "海の；船舶の", "pos": "n", "jaLen": 6, "enLen": 6}, {"id": 171, "en": "apparent", "ja": "明白な；一見～らしい", "pos": "adj", "jaLen": 10, "enLen": 8}, {"id": 172, "en": "reluctant", "ja": "気が進まない，嫌がる（⇔ willing ⇒ 298）", "pos": "adj", "jaLen": 27, "enLen": 9}, {"id": 173, "en": "adequate", "ja": "十分な；適切な（⇔ inadequate 不適切な）", "pos": "n", "jaLen": 26, "enLen": 8}, {"id": 174, "en": "via", "ja": "～経由で；～の媒介で", "pos": "prep", "jaLen": 10, "enLen": 3}];
 const WORDS = WORD_META;
-const PAIRS_PER_ROUND = 6, QUIZ_SET_SIZE = 12, STORAGE_KEY = 't1900_match_weak_v1';
+const PAIRS_PER_ROUND = 6, QUIZ_SET_SIZE = 12, STORAGE_KEY = 't1900_match_weak_v2';
+
+function loadWeakMap() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (Array.isArray(raw)) {
+      const m = {};
+      raw.forEach(id => { m[id] = 1; });
+      return m;
+    }
+    const m = {};
+    Object.entries(raw).forEach(([k, v]) => {
+      const n = Number(v);
+      if (n > 0) m[Number(k)] = n;
+    });
+    return m;
+  } catch (_) {
+    return {};
+  }
+}
+
 let state = {
   mode: 'match', quizDir: 'en2ja', rangeIndex: 0, weakOnly: false, audioEnabled: true,
   pool: [], roundWords: [], matchedIds: new Set(), selectedEn: null, selectedJa: null, locked: false,
+  roundCorrectIds: new Set(), roundMistakeIds: new Set(),
   quizQueue: [], quizIndex: 0, currentQuiz: null, quizAnswered: false,
   attempts: 0, correct: 0, combo: 0, maxCombo: 0, mistakes: [], startTime: null, elapsed: 0, timerId: null,
-  weakIds: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'))
+  weakCounts: loadWeakMap()
 };
+
 const toastEl = document.getElementById('toast'), modalBackdrop = document.getElementById('modalBackdrop');
 const showToast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1700); };
-const saveWeak = () => { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.weakIds])); document.getElementById('weakCount').textContent = state.weakIds.size; };
+
+function getTotalWeakCount() {
+  return Object.values(state.weakCounts).reduce((acc, n) => acc + (n > 0 ? n : 0), 0);
+}
+
+function saveWeak() {
+  const cleaned = {};
+  Object.entries(state.weakCounts).forEach(([k, v]) => {
+    if (v > 0) cleaned[k] = v;
+  });
+  state.weakCounts = cleaned;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+  document.getElementById('weakCount').textContent = getTotalWeakCount();
+}
+
+function addWeak(id, delta = 1) {
+  state.weakCounts[id] = (state.weakCounts[id] || 0) + delta;
+  saveWeak();
+}
+
+function decWeak(id, delta = 1) {
+  if (!state.weakCounts[id]) return;
+  const next = state.weakCounts[id] - delta;
+  if (next > 0) state.weakCounts[id] = next;
+  else delete state.weakCounts[id];
+  saveWeak();
+}
+
 const speakEn = t => { if (!state.audioEnabled || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=0.95; speechSynthesis.speak(u); } catch(_){} };
 const shuffle = a => { const r=a.slice(); for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];} return r; };
+
 function buildRangeChips() {
   const row = document.getElementById('rangeRow'); row.innerHTML = '';
   const labels = ['すべて ('+WORDS.length+')'];
   for (let i=0;i<WORDS.length;i+=30) labels.push(`${i+1}–${Math.min(WORDS.length,i+30)}`);
   labels.forEach((l,idx)=>{ const b=document.createElement('button'); b.className='chip'+(idx===state.rangeIndex?' active':''); b.textContent=l; b.onclick=()=>{state.rangeIndex=idx;state.weakOnly=false;document.getElementById('weakBtn').classList.remove('active');buildRangeChips();startSession();}; row.appendChild(b); });
 }
+
 function getFilteredWords() {
   let base = WORD_META;
   if (state.rangeIndex>0) base = WORD_META.slice((state.rangeIndex-1)*30, state.rangeIndex*30);
-  return state.weakOnly ? base.filter(x=>state.weakIds.has(x.id)) : base;
+  return state.weakOnly ? base.filter(x => (state.weakCounts[x.id] || 0) > 0) : base;
 }
+
 function pickSmartDistractors(target, count, dir) {
   const rangeSet = new Set(getFilteredWords().map(w=>w.id));
   const targetLen = dir==='en2ja' ? target.jaLen : target.enLen;
@@ -182,7 +236,9 @@ function pickSmartDistractors(target, count, dir) {
     return {item:c,s};
   }).sort((a,b)=>b.s-a.s).slice(0,count).map(x=>x.item);
 }
+
 function ensureTimer() { if(state.timerId) return; state.startTime=performance.now()-state.elapsed*1000; state.timerId=setInterval(()=>{state.elapsed=(performance.now()-state.startTime)/1000;document.getElementById('timeText').textContent=state.elapsed.toFixed(1)+'s';},100); }
+
 function setMode(m) {
   state.mode=m;
   document.getElementById('modeMatchBtn').classList.toggle('active',m==='match');
@@ -192,6 +248,7 @@ function setMode(m) {
   document.getElementById('dirBtn').classList.toggle('show',m==='quiz');
   modalBackdrop.classList.remove('open'); startSession();
 }
+
 function startSession() {
   const list = getFilteredWords();
   if (!list.length) { showToast('苦手単語がありません'); state.weakOnly=false; document.getElementById('weakBtn').classList.remove('active'); startSession(); return; }
@@ -199,37 +256,84 @@ function startSession() {
   if (state.mode==='match') { document.getElementById('hudLabel1').textContent='進捗'; state.pool=shuffle(list); startMatchRound(); }
   else { document.getElementById('hudLabel1').textContent='問題'; const q=[]; while(q.length<QUIZ_SET_SIZE) for(const w of shuffle(list)){q.push(w);if(q.length>=QUIZ_SET_SIZE)break;} state.quizQueue=q; state.quizIndex=0; loadQuizQuestion(); }
 }
+
 function startMatchRound() {
   state.locked=false; state.selectedEn=null; state.selectedJa=null; state.matchedIds=new Set();
+  state.roundCorrectIds=new Set(); state.roundMistakeIds=new Set();
   if (state.pool.length<PAIRS_PER_ROUND) state.pool=state.pool.concat(shuffle(getFilteredWords()).filter(w=>!state.pool.some(p=>p.id===w.id)));
   state.roundWords=state.pool.splice(0,PAIRS_PER_ROUND); renderMatchBoard(); updateHud();
 }
+
 function renderMatchBoard() {
   const enCol=document.getElementById('enCol'), jaCol=document.getElementById('jaCol'); enCol.innerHTML=''; jaCol.innerHTML='';
-  shuffle(state.roundWords).forEach(item=>{ const b=document.createElement('button'); b.className='card en'; b.textContent=item.en; b.onclick=()=>onMatchSelect('en',item.id,b); enCol.appendChild(b); });
-  shuffle(state.roundWords).forEach(item=>{ const b=document.createElement('button'); b.className='card ja'; b.textContent=item.ja; b.onclick=()=>onMatchSelect('ja',item.id,b); jaCol.appendChild(b); });
+  shuffle(state.roundWords).forEach(item=>{
+    const b=document.createElement('button');
+    b.className='card en';
+    b.dataset.id=item.id;
+    const wc = state.weakCounts[item.id] || 0;
+    b.innerHTML = `<span>${item.en}</span>` + (wc > 0 ? `<span class="weak-badge">苦${wc}</span>` : '');
+    b.onclick=()=>onMatchSelect('en',item.id,b);
+    enCol.appendChild(b);
+  });
+  shuffle(state.roundWords).forEach(item=>{
+    const b=document.createElement('button'); b.className='card ja'; b.textContent=item.ja; b.onclick=()=>onMatchSelect('ja',item.id,b); jaCol.appendChild(b);
+  });
 }
+
+function refreshMatchBadges() {
+  document.querySelectorAll('#enCol .card').forEach(b => {
+    const id = Number(b.dataset.id);
+    const wc = state.weakCounts[id] || 0;
+    const badge = b.querySelector('.weak-badge');
+    if (wc > 0) {
+      if (badge) badge.textContent = `苦${wc}`;
+      else {
+        const sp = document.createElement('span');
+        sp.className = 'weak-badge';
+        sp.textContent = `苦${wc}`;
+        b.appendChild(sp);
+      }
+    } else if (badge) {
+      badge.remove();
+    }
+  });
+}
+
 function onMatchSelect(side,id,el) {
   if(state.locked||state.matchedIds.has(id)) return; ensureTimer();
   const cur = side==='en'?state.selectedEn:state.selectedJa;
-  if(side==='en') speakEn(el.textContent);
+  if(side==='en') speakEn(el.querySelector('span')?.textContent || el.textContent);
   if(cur && cur.el!==el) cur.el.classList.remove('selected');
   if(cur && cur.id===id){ el.classList.remove('selected'); if(side==='en')state.selectedEn=null; else state.selectedJa=null; return; }
   el.classList.add('selected'); if(side==='en')state.selectedEn={id,el}; else state.selectedJa={id,el};
   if(state.selectedEn && state.selectedJa){
     state.locked=true; state.attempts++; const en=state.selectedEn, ja=state.selectedJa;
     if(en.id===ja.id){
-      state.correct++; state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.matchedIds.add(en.id); state.weakIds.delete(en.id); saveWeak();
-      en.el.className='card en matched'; ja.el.className='card ja matched'; state.selectedEn=state.selectedJa=null; state.locked=false; updateHud();
-      if(state.matchedIds.size===state.roundWords.length) setTimeout(()=>openResultModal('ラウンドクリア！','次のセットへ',()=>{state.attempts=state.correct=state.combo=state.maxCombo=state.elapsed=0;startMatchRound();}),340);
+      state.correct++; state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo); state.matchedIds.add(en.id);
+      state.roundCorrectIds.add(en.id);
+      // マッチングはセット終了までカウントダウンしない
+      en.el.classList.remove('selected'); en.el.classList.add('matched');
+      ja.el.classList.remove('selected'); ja.el.classList.add('matched');
+      state.selectedEn=state.selectedJa=null; state.locked=false; updateHud();
+      if(state.matchedIds.size===state.roundWords.length) {
+        // セット終了時に正解した見出し語（英語）をカウントダウン
+        state.roundCorrectIds.forEach(wid => decWeak(wid, 1));
+        refreshMatchBadges();
+        setTimeout(()=>openResultModal('ラウンドクリア！','次のセットへ',()=>{state.attempts=state.correct=state.combo=state.maxCombo=state.elapsed=0;startMatchRound();}),340);
+      }
     } else {
-      state.combo=0; state.weakIds.add(en.id); state.weakIds.add(ja.id); saveWeak();
+      state.combo=0;
+      // マッチングは英語（見出し語）を軸にカウントアップ
+      addWeak(en.id, 1);
+      state.roundMistakeIds.add(en.id);
+      refreshMatchBadges();
       const w=WORDS.find(x=>x.id===en.id); if(w && !state.mistakes.some(m=>m.id===w.id)) state.mistakes.push(w);
-      en.el.classList.add('wrong'); ja.el.classList.add('wrong'); showToast('ちがいます！苦手リストに追加しました');
+      en.el.classList.add('wrong'); ja.el.classList.add('wrong'); showToast('ちがいます！苦手をカウントアップしました');
       setTimeout(()=>{en.el.classList.remove('wrong','selected');ja.el.classList.remove('wrong','selected');state.selectedEn=state.selectedJa=null;state.locked=false;updateHud();},380);
     }
   }
 }
+
 function loadQuizQuestion() {
   state.quizAnswered=false; const target=state.quizQueue[state.quizIndex], dir=state.quizDir, hasCorrectInChoices=Math.random()>=(1/3);
   const optionWords = hasCorrectInChoices ? shuffle([target,...pickSmartDistractors(target,3,dir)]) : pickSmartDistractors(target,4,dir);
@@ -241,19 +345,31 @@ function loadQuizQuestion() {
   const nb=document.createElement('button'); nb.className='choice-btn none-option'; nb.innerHTML='<span class="key">E</span><span>この中にはない</span>'; nb.onclick=()=>onQuizAnswer(null,true,nb); box.appendChild(nb);
   document.getElementById('explainBox').classList.remove('show'); updateHud();
 }
+
 function onQuizAnswer(selectedId,isNone,btnEl) {
   if(state.quizAnswered) return; ensureTimer(); state.quizAnswered=true; state.attempts++;
   const {target,dir,hasCorrectInChoices}=state.currentQuiz, isCorrect=isNone?!hasCorrectInChoices:(selectedId===target.id);
   const all=[...document.querySelectorAll('.choice-btn')]; all.forEach(b=>b.disabled=true);
-  if(isCorrect){state.correct++;state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);state.weakIds.delete(target.id);saveWeak();btnEl.classList.add('correct');}
-  else{state.combo=0;state.weakIds.add(target.id);saveWeak();if(!state.mistakes.some(m=>m.id===target.id))state.mistakes.push(target);btnEl.classList.add('wrong');if(hasCorrectInChoices){const rb=all.find(b=>Number(b.dataset.id)===target.id);if(rb)rb.classList.add('correct');}else all[all.length-1].classList.add('correct');}
+  if(isCorrect){
+    state.correct++; state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo);
+    decWeak(target.id, 1);
+    btnEl.classList.add('correct');
+  } else {
+    state.combo=0;
+    addWeak(target.id, 1);
+    if(!state.mistakes.some(m=>m.id===target.id))state.mistakes.push(target);
+    btnEl.classList.add('wrong');
+    if(hasCorrectInChoices){const rb=all.find(b=>Number(b.dataset.id)===target.id);if(rb)rb.classList.add('correct');}else all[all.length-1].classList.add('correct');
+  }
   if(dir==='ja2en') speakEn(target.en);
   const st=document.getElementById('explainStatus');
+  const wc = state.weakCounts[target.id] || 0;
   st.textContent=isCorrect?(hasCorrectInChoices?'正解！':'正解！（正答なしを見抜けた！）'):(hasCorrectInChoices?'不正解… 選択肢の中に正答がありました':'不正解… この問題には正答がありませんでした');
   st.className='status '+(isCorrect?'ok':'ng');
-  document.getElementById('explainPair').textContent=`正しいペア： ${target.en}  —  ${target.ja}`;
+  document.getElementById('explainPair').textContent=`正しいペア： ${target.en}  —  ${target.ja}（苦手カウント: ${wc}）`;
   document.getElementById('explainBox').classList.add('show'); updateHud();
 }
+
 function updateHud() {
   if(state.mode==='match'){const t=state.roundWords.length||0,d=state.matchedIds.size;document.getElementById('progressText').textContent=`${d}/${t}`;document.getElementById('progressBar').style.width=t?`${(d/t)*100}%`:'0%';}
   else{const t=state.quizQueue.length||1,c=Math.min(state.quizIndex+(state.quizAnswered?1:0),t);document.getElementById('progressText').textContent=`${state.quizIndex+1}/${t}`;document.getElementById('progressBar').style.width=`${(c/t)*100}%`;}
@@ -261,6 +377,7 @@ function updateHud() {
   document.getElementById('accText').textContent=(state.attempts?Math.round((state.correct/state.attempts)*100):100)+'%';
   document.getElementById('timeText').textContent=state.elapsed.toFixed(1)+'s';
 }
+
 function openResultModal(title,nextLabel,onNext) {
   clearInterval(state.timerId); state.timerId=null;
   document.getElementById('modalTitle').textContent=title; document.getElementById('nextRoundBtn').textContent=nextLabel;
@@ -269,10 +386,17 @@ function openResultModal(title,nextLabel,onNext) {
   document.getElementById('resCombo').textContent=state.maxCombo;
   const list=document.getElementById('reviewList'); list.innerHTML='';
   if(!state.mistakes.length) list.innerHTML='<div class="review-item">ノーミス達成！素晴らしいです 🎉</div>';
-  else state.mistakes.forEach(w=>{const d=document.createElement('div');d.className='review-item';d.innerHTML=`<div class="en">${w.en}</div><div>${w.ja}</div>`;list.appendChild(d);});
+  else state.mistakes.forEach(w=>{
+    const d=document.createElement('div');
+    d.className='review-item';
+    const wc = state.weakCounts[w.id] || 0;
+    d.innerHTML=`<div><div class="en">${w.en}</div><div>${w.ja}</div></div><div class="cnt">苦${wc}</div>`;
+    list.appendChild(d);
+  });
   document.getElementById('nextRoundBtn').onclick=()=>{modalBackdrop.classList.remove('open');onNext();};
   modalBackdrop.classList.add('open');
 }
+
 document.getElementById('modeMatchBtn').onclick=()=>setMode('match');
 document.getElementById('modeQuizBtn').onclick=()=>setMode('quiz');
 document.getElementById('dirBtn').onclick=()=>{state.quizDir=state.quizDir==='en2ja'?'ja2en':'en2ja';document.getElementById('dirBtn').textContent=state.quizDir==='en2ja'?'⇄ 英→和':'⇄ 和→英';showToast(state.quizDir==='en2ja'?'英→和 に切り替えました':'和→英 に切り替えました');startSession();};
@@ -281,9 +405,9 @@ document.getElementById('nextQBtn').onclick=()=>{if(state.quizIndex+1<state.quiz
 document.getElementById('closeModalBtn').onclick=()=>modalBackdrop.classList.remove('open');
 document.getElementById('resetBtn').onclick=()=>{modalBackdrop.classList.remove('open');startSession();showToast('シャッフルしました');};
 document.getElementById('audioBtn').onclick=e=>{state.audioEnabled=!state.audioEnabled;e.currentTarget.classList.toggle('active',state.audioEnabled);e.currentTarget.textContent=state.audioEnabled?'🔊 音声':'🔇 消音';};
-document.getElementById('weakBtn').onclick=e=>{if(!state.weakIds.size&&!state.weakOnly){showToast('まだ苦手単語はありません');return;}state.weakOnly=!state.weakOnly;e.currentTarget.classList.toggle('active',state.weakOnly);startSession();};
+document.getElementById('weakBtn').onclick=e=>{if(!getTotalWeakCount()&&!state.weakOnly){showToast('まだ苦手単語はありません');return;}state.weakOnly=!state.weakOnly;e.currentTarget.classList.toggle('active',state.weakOnly);startSession();};
 document.getElementById('totalBadge').textContent=WORDS.length+'語';
-document.getElementById('weakCount').textContent=state.weakIds.size;
+document.getElementById('weakCount').textContent=getTotalWeakCount();
 buildRangeChips(); startSession();
 </script>
 </body>
