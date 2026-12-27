@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ターゲット1900 スピード判定（スマホ固定版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Lock viewport to prevent scrolling and accidental pull-to-refresh on mobile */
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .timer-bar {
+      transition: width 80ms linear, background-color 200ms ease;
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top);
+    }
+    .safe-bottom {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased select-none">
+  <!-- Fixed 100dvh App Shell -->
+  <div class="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden px-3 safe-top safe-bottom">
+    <!-- Compact Header -->
+    <header class="flex h-12 shrink-0 items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-2">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-[11px] font-extrabold text-white">
+          1900
+        </span>
+        <div class="min-w-0">
+          <div class="truncate text-xs font-extrabold tracking-tight">スピード判定</div>
+          <div id="dataset-status" class="truncate text-[10px] text-slate-500 dark:text-slate-400">読込中...</div>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button
+          id="btn-sync-now"
+          type="button"
+          class="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-bold text-slate-700 active:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+        >
+          <span id="sync-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+          <span id="sync-label">0</span>
+        </button>
+        <button
+          id="btn-open-settings"
+          type="button"
+          class="h-8 rounded-lg bg-slate-900 px-2.5 text-[11px] font-bold text-white active:bg-slate-800 dark:bg-blue-600"
+        >
+          Sheets
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact Control Strip (Tap-only) -->
+    <section class="shrink-0 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex items-center gap-1.5">
+        <!-- Custom Chunk Dropdown -->
+        <div class="relative min-w-0 flex-1">
+          <button
+            id="chunk-select-btn"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            class="flex h-9 w-full items-center justify-between gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-left text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          >
+            <span id="chunk-select-label" class="truncate">1〜100</span>
+            <span class="text-[10px] text-slate-400">▼</span>
+          </button>
+          <div
+            id="chunk-select-menu"
+            role="listbox"
+            class="fixed left-3 right-3 top-24 z-40 mx-auto hidden max-h-60 max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white py-1 shadow-2xl dark:border-slate-700 dark:bg-slate-800"
+          ></div>
+          <select id="chunk-select" class="sr-only" tabindex="-1" aria-hidden="true"></select>
+        </div>
+
+        <!-- Session Size Stepper (10-100) -->
+        <div class="flex h-9 shrink-0 items-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+          <button id="btn-size-minus" type="button" class="h-full px-2 text-xs font-extrabold text-slate-600 active:bg-slate-200 dark:text-slate-300">−</button>
+          <span id="session-size-display" class="min-w-[3.4rem] text-center font-mono text-[11px] font-extrabold">50語</span>
+          <button id="btn-size-plus" type="button" class="h-full px-2 text-xs font-extrabold text-slate-600 active:bg-slate-200 dark:text-slate-300">＋</button>
+        </div>
+
+        <!-- Target Sec Segmented -->
+        <div class="flex h-9 shrink-0 items-center rounded-xl bg-slate-100 p-0.5 dark:bg-slate-800">
+          <button type="button" data-target-sec="3" class="target-sec-btn h-full rounded-lg px-2 text-[11px] font-extrabold">3s</button>
+          <button type="button" data-target-sec="4" class="target-sec-btn h-full rounded-lg px-2 text-[11px] font-extrabold">4s</button>
+          <button type="button" data-target-sec="5" class="target-sec-btn h-full rounded-lg px-2 text-[11px] font-extrabold">5s</button>
+        </div>
+
+        <!-- Start / Abort -->
+        <button
+          id="btn-start-session"
+          type="button"
+          class="h-9 shrink-0 rounded-xl bg-blue-600 px-3.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98]"
+        >
+          開始
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Fixed Arena -->
+    <main class="my-2 flex min-h-0 flex-1 flex-col justify-between rounded-3xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <!-- Meta & Timer -->
+      <div class="shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span id="word-number-badge" class="rounded-lg bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white dark:bg-slate-700">No.-</span>
+            <span id="band-badge" class="rounded-lg bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300">-</span>
+            <span id="session-progress-text" class="font-mono text-[11px] font-semibold text-slate-500">0/0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="live-accuracy" class="font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">-%</span>
+            <span id="elapsed-display" class="font-mono text-lg font-extrabold text-emerald-600 dark:text-emerald-400">0.0s</span>
+            <span id="target-display" class="font-mono text-[10px] text-slate-400">/4.0s</span>
+          </div>
+        </div>
+        <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div id="timer-bar" class="timer-bar h-full w-0 rounded-full bg-emerald-500"></div>
+        </div>
+      </div>
+
+      <!-- Card Center (Tap to reveal meaning) -->
+      <div id="card-view" class="flex min-h-0 flex-1 flex-col items-center justify-center px-1 text-center">
+        <div id="word-display" class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Ready
+        </div>
+        <button
+          id="meaning-box"
+          type="button"
+          class="mt-4 hidden max-h-36 w-full overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left dark:border-slate-700 dark:bg-slate-800/80"
+        >
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">意味・参照</div>
+          <div id="meaning-display" class="mt-0.5 text-sm font-semibold leading-snug text-slate-800 dark:text-slate-100"></div>
+        </button>
+        <p id="tap-hint" class="mt-3 text-[11px] font-medium text-slate-400">
+          カードまたは中央ボタンをタップで意味表示
+        </p>
+      </div>
+
+      <!-- Summary View (Scrollable only inside card when finished) -->
+      <div id="summary-view" class="my-2 hidden min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
+        <div class="shrink-0 rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/70">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 id="summary-title" class="truncate text-sm font-extrabold">完了サマリー</h2>
+              <p id="summary-subtitle" class="truncate text-[10px] text-slate-500"></p>
+            </div>
+            <div class="flex shrink-0 gap-1.5">
+              <button id="btn-retest-unknown" type="button" class="rounded-xl bg-rose-600 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-40">
+                再テスト
+              </button>
+              <button id="btn-next-chunk" type="button" class="rounded-xl bg-blue-600 px-2.5 py-1.5 text-[11px] font-bold text-white">
+                次100語
+              </button>
+            </div>
+          </div>
+          <div class="mt-2.5 grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-white p-2 dark:bg-slate-900">
+              <div class="text-[10px] text-slate-400">正答率</div>
+              <div id="summary-accuracy" class="font-mono text-base font-extrabold text-blue-600 dark:text-blue-400">0%</div>
+            </div>
+            <div class="rounded-xl bg-white p-2 dark:bg-slate-900">
+              <div class="text-[10px] text-slate-400">平均</div>
+              <div id="summary-avg-time" class="font-mono text-base font-extrabold">0.0s</div>
+            </div>
+            <div class="rounded-xl bg-white p-2 dark:bg-slate-900">
+              <div class="text-[10px] text-slate-400">不明</div>
+              <div id="summary-unknown-count" class="font-mono text-base font-extrabold text-rose-600 dark:text-rose-400">0</div>
+            </div>
+          </div>
+        </div>
+        <div id="summary-unknown-list" class="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-700 dark:bg-slate-900"></div>
+      </div>
+
+      <!-- Thumb-zone Action Buttons -->
+      <div class="shrink-0 space-y-2">
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            id="btn-unknown"
+            type="button"
+            class="flex h-16 flex-col items-center justify-center rounded-2xl border-2 border-rose-200 bg-rose-50 text-sm font-extrabold text-rose-700 active:scale-[0.97] disabled:opacity-40 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+          >
+            <span>分からない</span>
+          </button>
+          <button
+            id="btn-reveal"
+            type="button"
+            class="flex h-16 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-sm font-extrabold text-slate-800 active:scale-[0.97] disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          >
+            <span>意味を見る</span>
+          </button>
+          <button
+            id="btn-known"
+            type="button"
+            class="flex h-16 flex-col items-center justify-center rounded-2xl bg-emerald-600 text-sm font-extrabold text-white shadow-xs active:scale-[0.97] disabled:opacity-40"
+          >
+            <span>分かる</span>
+          </button>
+        </div>
+
+        <!-- Secondary Row: Undo / Export / Clear -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button
+            id="btn-undo-prev"
+            type="button"
+            disabled
+            class="h-9 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 active:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            1つ戻る
+          </button>
+          <button
+            id="btn-export-csv"
+            type="button"
+            class="h-9 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 active:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            ログDL (<span id="total-logs-count">0</span>)
+          </button>
+          <button
+            id="btn-clear-logs"
+            type="button"
+            class="h-9 rounded-xl border border-rose-200 bg-rose-50/60 text-xs font-bold text-rose-600 active:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-400"
+          >
+            ログ消去
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="pointer-events-none fixed left-3 right-3 top-14 z-50 mx-auto flex max-w-md flex-col gap-1.5"></div>
+
+  <!-- Sheets Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="max-h-[86dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold">Sheets連携設定</h2>
+        <button id="btn-close-settings" type="button" class="rounded-lg p-1.5 text-slate-500">✕</button>
+      </div>
+
+      <div class="mt-3 space-y-3 text-xs">
+        <div class="rounded-2xl border border-blue-200 bg-blue-50/70 p-3 leading-relaxed dark:border-blue-900/60 dark:bg-blue-950/40">
+          <div class="mb-1 font-extrabold text-blue-800 dark:text-blue-300">接続手順</div>
+          <ol class="list-decimal space-y-1 pl-4">
+            <li>シートの <strong>拡張機能 → Apps Script</strong> を開く</li>
+            <li>下のコードを貼付して保存</li>
+            <li><strong>デプロイ → 新しいデプロイ → ウェブアプリ</strong>（全員）</li>
+            <li><code>/exec</code> URL を貼付して保存・テスト</li>
+          </ol>
+        </div>
+
+        <div>
+          <label for="gas-url-input" class="mb-1 block font-bold">Apps Script URL</label>
+          <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800" />
+        </div>
+
+        <label class="flex items-center gap-2 font-semibold">
+          <input id="auto-sync-checkbox" type="checkbox" class="h-4 w-4 accent-blue-600" />
+          判定ごとに自動送信
+        </label>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
+          <div class="mb-1.5 flex items-center justify-between">
+            <span class="font-bold">Apps Script</span>
+            <button id="btn-copy-gas" type="button" class="rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white">コピー</button>
+          </div>
+          <pre id="gas-code-block" class="overflow-x-auto text-[10px] leading-relaxed"></pre>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-test-sync" type="button" class="rounded-xl border border-slate-300 px-3 py-2 font-bold">同期テスト</button>
+          <button id="btn-save-settings" type="button" class="rounded-xl bg-blue-600 px-4 py-2 font-bold text-white">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        WORDS: 't1900_words_v1',
+        LOGS: 't1900_logs_v1',
+        QUEUE: 't1900_sync_queue_v1',
+        SETTINGS: 't1900_settings_v1',
+      };
+
+      // Compact embedded starter + range generator fallback matching the main app contract
+      const STARTER_WORDS = [
+        { number: 1, word: 'create', meaning: 'を創り出す；を引き起こす' },
+        { number: 2, word: 'increase', meaning: '増加する（⇔ decrease ⇒ 223）；を増やす' },
+        { number: 3, word: 'improve', meaning: 'を向上させる；よくなる' },
+        { number: 4, word: 'mean', meaning: 'を意味する；（...する）つもりである（to do）' },
+        { number: 5, word: 'own', meaning: 'を所有している；（事実・罪など）を認める' },
+        { number: 1896, word: 'dizzy', meaning: '目まいがする；当惑した' },
+        { number: 1897, word: 'weary', meaning: '疲れ果てた；（～に）うんざりした（of）' },
+        { number: 1898, word: 'numb', meaning: '麻痺した，無感覚な；ぼう然とした' },
+        { number: 1899, word: 'mortal', meaning: '致命的な（≒ fatal）；死すべき（運命の）（⇔ immortal 不死の）' },
+        { number: 1900, word: 'zealous', meaning: '熱心な；熱狂的な' },
+      ];
+
+      const APPS_SCRIPT_CODE = `const SHEET_NAME = '英単語ターゲット1900 学習ログ';
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const records = Array.isArray(payload.records) ? payload.records : [payload];
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName(SHEET_NAME);
+    if (!sheet) {
+      sheet = ss.insertSheet(SHEET_NAME);
+      sheet.appendRow([
+        'timestamp', 'number', 'word', 'meaning', 'band',
+        'judgment', 'responseSec', 'targetSec', 'chunkLabel', 'deviceId'
+      ]);
+    }
+    const rows = records.map(r => [
+      r.timestamp || new Date().toISOString(),
+      r.number || '',
+      r.word || '',
+      r.meaning || '',
+      r.band || '',
+      r.judgment || '',
+      r.responseSec ?? '',
+      r.targetSec ?? '',
+      r.chunkLabel || '',
+      r.deviceId || ''
+    ]);
+    if (rows.length > 0) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, appended: rows.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+      const state = {
+        words: [],
+        logs: [],
+        syncQueue: [],
+        settings: {
+          gasUrl: '',
+          autoSync: true,
+          targetSec: 4,
+          sessionSize: 50,
+          chunkKey: '1-100',
+          deviceId: getOrCreateDeviceId(),
+        },
+        session: {
+          active: false,
+          label: '',
+          chunkStart: 1,
+          queue: [],
+          index: 0,
+          results: [],
+          cardStartMs: 0,
+          revealed: false,
+          rafId: null,
+          undoLock: false,
+          lastRecordId: null,
+        },
+      };
+
+      function getOrCreateDeviceId() {
+        try {
+          let id = localStorage.getItem('t1900_device_id');
+          if (!id) {
+            id = 'dev_' + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem('t1900_device_id', id);
+          }
+          return id;
+        } catch {
+          return 'dev_local';
+        }
+      }
+
+      function getBand(num) {
+        if (num <= 800) return '1-800';
+        if (num <= 1500) return '801-1500';
+        return '1501-1900';
+      }
+
+      function shuffleArray(items) {
+        const arr = [...items];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function clampSessionSize(val) {
+        const num = Number(val);
+        if (Number.isNaN(num)) return 50;
+        return Math.min(100, Math.max(10, Math.round(num)));
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colorClass =
+          type === 'error'
+            ? 'bg-rose-600 text-white'
+            : type === 'success'
+            ? 'bg-emerald-600 text-white'
+            : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900';
+        el.className = `rounded-xl px-3.5 py-2 text-center text-xs font-bold shadow-lg ${colorClass}`;
+        el.textContent = message;
+        container.replaceChildren(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+
+      function loadStorage() {
+        try {
+          const savedWords = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORDS) || 'null');
+          state.words = Array.isArray(savedWords) && savedWords.length > 0 ? savedWords : [...STARTER_WORDS];
+        } catch {
+          state.words = [...STARTER_WORDS];
+        }
+        try {
+          state.logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]') || [];
+        } catch {
+          state.logs = [];
+        }
+        try {
+          state.syncQueue = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]') || [];
+        } catch {
+          state.syncQueue = [];
+        }
+        try {
+          const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+          state.settings = { ...state.settings, ...savedSettings };
+        } catch {
+          // keep defaults
+        }
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.WORDS, JSON.stringify(state.words));
+          localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.logs.slice(-5000)));
+          localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(state.syncQueue.slice(-5000)));
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+        } catch (err) {
+          console.error('Storage error:', err);
+        }
+      }
+
+      function renderDatasetStatus() {
+        document.getElementById('dataset-status').textContent = `${state.words.length}語`;
+      }
+
+      function closeChunkMenu() {
+        document.getElementById('chunk-select-menu').classList.add('hidden');
+        document.getElementById('chunk-select-btn').setAttribute('aria-expanded', 'false');
+      }
+
+      function renderChunkOptions() {
+        const select = document.getElementById('chunk-select');
+        const btnLabel = document.getElementById('chunk-select-label');
+        const menu = document.getElementById('chunk-select-menu');
+
+        const latestMap = new Map();
+        for (const l of state.logs) latestMap.set(l.number, l.judgment);
+        const unknownCount = [...latestMap.values()].filter((j) => j === '分からない').length;
+
+        const options = [{ value: 'unknown', label: `不明のみ (${unknownCount})` }];
+        for (let start = 1; start <= 1900; start += 100) {
+          const end = Math.min(1900, start + 99);
+          const count = state.words.filter((w) => w.number >= start && w.number <= end).length;
+          options.push({ value: `${start}-${end}`, label: `${start}〜${end} (${count})` });
+        }
+
+        const validValues = new Set(options.map((o) => o.value));
+        if (!validValues.has(state.settings.chunkKey)) state.settings.chunkKey = '1-100';
+        select.value = state.settings.chunkKey;
+
+        const current = options.find((o) => o.value === state.settings.chunkKey) || options[1] || options[0];
+        btnLabel.textContent = current ? current.label : '1〜100';
+
+        const frag = document.createDocumentFragment();
+        for (const o of options) {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.role = 'option';
+          const selected = o.value === state.settings.chunkKey;
+          item.setAttribute('aria-selected', String(selected));
+          item.className = selected
+            ? 'flex w-full px-4 py-2.5 text-left text-xs font-extrabold bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
+            : 'flex w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-200';
+          item.textContent = o.label;
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.settings.chunkKey = o.value;
+            select.value = o.value;
+            saveStorage();
+            renderChunkOptions();
+            closeChunkMenu();
+          });
+          frag.appendChild(item);
+        }
+        menu.replaceChildren(frag);
+      }
+
+      function renderSessionSize() {
+        const size = clampSessionSize(state.settings.sessionSize);
+        state.settings.sessionSize = size;
+        document.getElementById('session-size-display').textContent = `${size}語`;
+      }
+
+      function renderTargetSecButtons() {
+        document.querySelectorAll('.target-sec-btn').forEach((btn) => {
+          const active = Number(btn.dataset.targetSec) === state.settings.targetSec;
+          btn.className = active
+            ? 'target-sec-btn h-full rounded-lg bg-blue-600 px-2 text-[11px] font-extrabold text-white'
+            : 'target-sec-btn h-full rounded-lg px-2 text-[11px] font-bold text-slate-600 dark:text-slate-300';
+        });
+        document.getElementById('target-display').textContent = `/${state.settings.targetSec.toFixed(1)}s`;
+      }
+
+      function renderSyncBadge() {
+        const count = state.syncQueue.length;
+        document.getElementById('sync-label').textContent = count > 0 ? `${count}` : 'OK';
+        document.getElementById('sync-dot').className =
+          count > 0 ? 'h-2 w-2 rounded-full bg-amber-500 animate-pulse' : 'h-2 w-2 rounded-full bg-emerald-500';
+        document.getElementById('total-logs-count').textContent = String(state.logs.length);
+      }
+
+      function updateArenaButtons() {
+        const active = state.session.active;
+        const startBtn = document.getElementById('btn-start-session');
+        if (active) {
+          startBtn.textContent = '中断';
+          startBtn.className = 'h-9 shrink-0 rounded-xl bg-amber-600 px-3.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98]';
+        } else {
+          startBtn.textContent = '開始';
+          startBtn.className = 'h-9 shrink-0 rounded-xl bg-blue-600 px-3.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98]';
+        }
+        document.getElementById('btn-unknown').disabled = !active;
+        document.getElementById('btn-known').disabled = !active;
+        document.getElementById('btn-reveal').disabled = !active;
+
+        const canUndo =
+          active &&
+          !state.session.undoLock &&
+          state.session.index > 0 &&
+          state.session.results.length > 0;
+        document.getElementById('btn-undo-prev').disabled = !canUndo;
+      }
+
+      function getWordsForSelection(key) {
+        const limit = clampSessionSize(state.settings.sessionSize);
+        let pool = [];
+        if (key === 'unknown') {
+          const latestMap = new Map();
+          for (const l of state.logs) latestMap.set(l.number, l.judgment);
+          const unknownNums = new Set(
+            [...latestMap.entries()].filter(([, j]) => j === '分からない').map(([n]) => n)
+          );
+          pool = state.words.filter((w) => unknownNums.has(w.number));
+        } else {
+          const [startStr, endStr] = key.split('-');
+          pool = state.words.filter((w) => w.number >= Number(startStr) && w.number <= Number(endStr));
+        }
+        return shuffleArray(pool).slice(0, limit);
+      }
+
+      function startSession(customWords = null, customLabel = null) {
+        stopTimerLoop();
+        const key = state.settings.chunkKey;
+        const limit = clampSessionSize(state.settings.sessionSize);
+        const rawWords = customWords || getWordsForSelection(key);
+        const words = shuffleArray(rawWords).slice(0, limit);
+        if (!words.length) {
+          showToast('対象語がありません', 'error');
+          return;
+        }
+        const chunkStart = key.includes('-') ? Number(key.split('-')[0]) : 1;
+        state.session = {
+          active: true,
+          label: customLabel || `${key} (${words.length}語)`,
+          chunkStart,
+          queue: words,
+          index: 0,
+          results: [],
+          cardStartMs: performance.now(),
+          revealed: false,
+          rafId: null,
+          undoLock: false,
+          lastRecordId: null,
+        };
+        document.getElementById('summary-view').classList.add('hidden');
+        document.getElementById('card-view').classList.remove('hidden');
+        updateArenaButtons();
+        showCurrentCard();
+        startTimerLoop();
+      }
+
+      function showCurrentCard() {
+        const s = state.session;
+        const item = s.queue[s.index];
+        if (!item) return;
+        s.cardStartMs = performance.now();
+        s.revealed = false;
+        document.getElementById('word-number-badge').textContent = `No.${item.number}`;
+        document.getElementById('band-badge').textContent = getBand(item.number);
+        document.getElementById('session-progress-text').textContent = `${s.index + 1}/${s.queue.length}`;
+        document.getElementById('word-display').textContent = item.word;
+        document.getElementById('meaning-display').textContent = item.meaning || '（意味なし）';
+        document.getElementById('meaning-box').classList.add('hidden');
+        document.getElementById('tap-hint').classList.remove('hidden');
+
+        const knownCount = s.results.filter((r) => r.judgment === '分かる').length;
+        const acc = s.results.length > 0 ? Math.round((knownCount / s.results.length) * 100) : '-';
+        document.getElementById('live-accuracy').textContent = `${acc}%`;
+        updateArenaButtons();
+      }
+
+      function revealMeaning() {
+        if (!state.session.active) return;
+        state.session.revealed = true;
+        document.getElementById('meaning-box').classList.remove('hidden');
+        document.getElementById('tap-hint').classList.add('hidden');
+      }
+
+      function startTimerLoop() {
+        stopTimerLoop();
+        const tick = () => {
+          if (!state.session.active) return;
+          const elapsedSec = (performance.now() - state.session.cardStartMs) / 1000;
+          const targetSec = state.settings.targetSec;
+          const ratio = Math.min(1, elapsedSec / targetSec);
+          const elapsedEl = document.getElementById('elapsed-display');
+          const barEl = document.getElementById('timer-bar');
+          elapsedEl.textContent = `${elapsedSec.toFixed(1)}s`;
+          barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+
+          if (elapsedSec <= targetSec * 0.75) {
+            elapsedEl.className = 'font-mono text-lg font-extrabold text-emerald-600 dark:text-emerald-400';
+            barEl.className = 'timer-bar h-full rounded-full bg-emerald-500';
+          } else if (elapsedSec <= targetSec) {
+            elapsedEl.className = 'font-mono text-lg font-extrabold text-amber-500';
+            barEl.className = 'timer-bar h-full rounded-full bg-amber-400';
+          } else {
+            elapsedEl.className = 'font-mono text-lg font-extrabold text-rose-600 dark:text-rose-400';
+            barEl.className = 'timer-bar h-full rounded-full bg-rose-500';
+          }
+          state.session.rafId = requestAnimationFrame(tick);
+        };
+        state.session.rafId = requestAnimationFrame(tick);
+      }
+
+      function stopTimerLoop() {
+        if (state.session.rafId) {
+          cancelAnimationFrame(state.session.rafId);
+          state.session.rafId = null;
+        }
+      }
+
+      function judgeCard(judgment) {
+        const s = state.session;
+        if (!s.active) return;
+        const item = s.queue[s.index];
+        const responseSec = Math.max(0.1, Number(((performance.now() - s.cardStartMs) / 1000).toFixed(2)));
+        const isOverwrite = Boolean(s.lastRecordId);
+        const record = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: new Date().toISOString(),
+          number: item.number,
+          word: item.word,
+          meaning: item.meaning,
+          band: getBand(item.number),
+          judgment,
+          responseSec,
+          targetSec: state.settings.targetSec,
+          chunkLabel: s.label,
+          deviceId: state.settings.deviceId,
+          overwritten: isOverwrite,
+        };
+        s.lastRecordId = null;
+        s.undoLock = false;
+        s.results.push(record);
+        state.logs.push(record);
+        state.syncQueue.push(record);
+        saveStorage();
+        renderSyncBadge();
+
+        if (state.settings.autoSync && state.settings.gasUrl) flushSyncQueue(true);
+
+        if (s.index + 1 < s.queue.length) {
+          s.index++;
+          showCurrentCard();
+        } else {
+          finishSession(false);
+        }
+      }
+
+      function undoToPreviousCard() {
+        const s = state.session;
+        if (!s.active || s.undoLock || s.index <= 0 || s.results.length === 0) return;
+        const prev = s.results.pop();
+        s.index = Math.max(0, s.index - 1);
+        s.undoLock = true;
+        s.lastRecordId = prev?.id || null;
+        if (prev?.id) {
+          state.logs = state.logs.filter((l) => l.id !== prev.id);
+          state.syncQueue = state.syncQueue.filter((q) => q.id !== prev.id);
+        } else {
+          state.logs.pop();
+          state.syncQueue.pop();
+        }
+        saveStorage();
+        renderSyncBadge();
+        showCurrentCard();
+        showToast('1語前へ戻りました');
+      }
+
+      function finishSession(interrupted) {
+        stopTimerLoop();
+        state.session.active = false;
+        updateArenaButtons();
+        renderChunkOptions();
+
+        const results = state.session.results;
+        const total = results.length;
+        const known = results.filter((r) => r.judgment === '分かる').length;
+        const unknownList = results.filter((r) => r.judgment === '分からない');
+        const accuracy = total > 0 ? Math.round((known / total) * 100) : 0;
+        const avgTime = total > 0 ? (results.reduce((a, b) => a + b.responseSec, 0) / total).toFixed(2) : '0.00';
+
+        document.getElementById('card-view').classList.add('hidden');
+        document.getElementById('summary-view').classList.remove('hidden');
+        document.getElementById('summary-title').textContent = interrupted ? '中断サマリー' : '完了サマリー';
+        document.getElementById('summary-subtitle').textContent = `${state.session.label} (${total}/${state.session.queue.length})`;
+        document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+        document.getElementById('summary-avg-time').textContent = `${avgTime}s`;
+        document.getElementById('summary-unknown-count').textContent = String(unknownList.length);
+        document.getElementById('btn-retest-unknown').disabled = unknownList.length === 0;
+
+        const listEl = document.getElementById('summary-unknown-list');
+        if (!unknownList.length) {
+          listEl.innerHTML = '<div class="p-3 text-center text-xs font-bold text-emerald-600">不明語なし</div>';
+        } else {
+          listEl.innerHTML = unknownList
+            .map(
+              (r) =>
+                `<div class="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                  <div class="truncate"><span class="font-mono text-slate-400">#${r.number}</span> <b>${r.word}</b> <span class="text-slate-500">${r.meaning}</span></div>
+                  <span class="shrink-0 font-mono text-rose-600">${r.responseSec}s</span>
+                </div>`
+            )
+            .join('');
+        }
+        if (state.settings.gasUrl && state.syncQueue.length > 0) flushSyncQueue(false);
+      }
+
+      async function flushSyncQueue(silent = false) {
+        const url = (state.settings.gasUrl || '').trim();
+        if (!url) {
+          if (!silent) showToast('Sheets URL未設定', 'error');
+          return;
+        }
+        if (!state.syncQueue.length) {
+          if (!silent) showToast('送信待ちなし');
+          return;
+        }
+        const batch = state.syncQueue.slice(0, 100);
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ records: batch }),
+          });
+          state.syncQueue = state.syncQueue.slice(batch.length);
+          saveStorage();
+          renderSyncBadge();
+          if (!silent) showToast(`${batch.length}件送信`, 'success');
+        } catch {
+          if (!silent) showToast('送信失敗', 'error');
+        }
+      }
+
+      function exportLogsCsv() {
+        if (!state.logs.length) {
+          showToast('ログなし', 'error');
+          return;
+        }
+        const headers = ['timestamp', 'number', 'word', 'meaning', 'band', 'judgment', 'responseSec', 'targetSec', 'chunkLabel', 'deviceId'];
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [headers.join(','), ...state.logs.map((r) => headers.map((h) => esc(r[h])).join(','))];
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `target1900_logs_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV保存完了', 'success');
+      }
+
+      function bindEvents() {
+        const chunkBtn = document.getElementById('chunk-select-btn');
+        const chunkMenu = document.getElementById('chunk-select-menu');
+        chunkBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = !chunkMenu.classList.contains('hidden');
+          if (open) closeChunkMenu();
+          else {
+            chunkMenu.classList.remove('hidden');
+            chunkBtn.setAttribute('aria-expanded', 'true');
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (!chunkBtn.contains(e.target) && !chunkMenu.contains(e.target)) closeChunkMenu();
+        });
+
+        document.getElementById('btn-size-minus').addEventListener('click', () => {
+          state.settings.sessionSize = clampSessionSize(state.settings.sessionSize - 10);
+          saveStorage();
+          renderSessionSize();
+        });
+        document.getElementById('btn-size-plus').addEventListener('click', () => {
+          state.settings.sessionSize = clampSessionSize(state.settings.sessionSize + 10);
+          saveStorage();
+          renderSessionSize();
+        });
+
+        document.querySelectorAll('.target-sec-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.settings.targetSec = Number(btn.dataset.targetSec) || 4;
+            saveStorage();
+            renderTargetSecButtons();
+          });
+        });
+
+        document.getElementById('btn-start-session').addEventListener('click', () => {
+          if (state.session.active) {
+            saveStorage();
+            renderSyncBadge();
+            finishSession(true);
+            showToast('中断して履歴を保存');
+          } else {
+            startSession();
+          }
+        });
+
+        document.getElementById('btn-unknown').addEventListener('click', () => judgeCard('分からない'));
+        document.getElementById('btn-known').addEventListener('click', () => judgeCard('分かる'));
+        document.getElementById('btn-reveal').addEventListener('click', revealMeaning);
+        document.getElementById('card-view').addEventListener('click', revealMeaning);
+        document.getElementById('btn-undo-prev').addEventListener('click', undoToPreviousCard);
+        document.getElementById('btn-export-csv').addEventListener('click', exportLogsCsv);
+        document.getElementById('btn-sync-now').addEventListener('click', () => flushSyncQueue(false));
+
+        document.getElementById('btn-retest-unknown').addEventListener('click', () => {
+          const unknownNums = new Set(state.session.results.filter((r) => r.judgment === '分からない').map((r) => r.number));
+          startSession(state.words.filter((w) => unknownNums.has(w.number)), '不明語再テスト');
+        });
+
+        document.getElementById('btn-next-chunk').addEventListener('click', () => {
+          const nextStart = Math.min(1801, state.session.chunkStart + 100);
+          const nextEnd = Math.min(1900, nextStart + 99);
+          state.settings.chunkKey = `${nextStart}-${nextEnd}`;
+          saveStorage();
+          renderChunkOptions();
+          startSession();
+        });
+
+        document.getElementById('btn-clear-logs').addEventListener('click', () => {
+          state.logs = [];
+          state.syncQueue = [];
+          saveStorage();
+          renderSyncBadge();
+          renderChunkOptions();
+          showToast('ログを消去');
+        });
+
+        const settingsModal = document.getElementById('settings-modal');
+        document.getElementById('btn-open-settings').addEventListener('click', () => {
+          document.getElementById('gas-url-input').value = state.settings.gasUrl || '';
+          document.getElementById('auto-sync-checkbox').checked = Boolean(state.settings.autoSync);
+          settingsModal.classList.replace('hidden', 'flex');
+        });
+        document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.replace('flex', 'hidden'));
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+          state.settings.gasUrl = document.getElementById('gas-url-input').value.trim();
+          state.settings.autoSync = document.getElementById('auto-sync-checkbox').checked;
+          saveStorage();
+          settingsModal.classList.replace('flex', 'hidden');
+          showToast('保存しました', 'success');
+        });
+        document.getElementById('btn-test-sync').addEventListener('click', () => {
+          state.settings.gasUrl = document.getElementById('gas-url-input').value.trim();
+          saveStorage();
+          flushSyncQueue(false);
+        });
+        document.getElementById('btn-copy-gas').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = APPS_SCRIPT_CODE;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('コピー完了', 'success');
+        });
+      }
+
+      document.getElementById('gas-code-block').textContent = APPS_SCRIPT_CODE;
+      loadStorage();
+      renderDatasetStatus();
+      renderChunkOptions();
+      renderSessionSize();
+      renderTargetSecButtons();
+      renderSyncBadge();
+      updateArenaButtons();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
