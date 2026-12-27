@@ -316,8 +316,10 @@ function onMatchSelect(side,id,el) {
       ja.el.classList.remove('selected'); ja.el.classList.add('matched');
       state.selectedEn=state.selectedJa=null; state.locked=false; updateHud();
       if(state.matchedIds.size===state.roundWords.length) {
-        // セット終了時に正解した見出し語（英語）をカウントダウン
-        state.roundCorrectIds.forEach(wid => decWeak(wid, 1));
+        // セット終了時に正解した見出し語（英語）をカウントダウン（そのラウンドで一度でも間違えた語は除外）
+        state.roundCorrectIds.forEach(wid => {
+          if (!state.roundMistakeIds.has(wid)) decWeak(wid, 1);
+        });
         refreshMatchBadges();
         setTimeout(()=>openResultModal('ラウンドクリア！','次のセットへ',()=>{state.attempts=state.correct=state.combo=state.maxCombo=state.elapsed=0;startMatchRound();}),340);
       }
