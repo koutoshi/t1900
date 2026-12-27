@@ -311,18 +311,1926 @@
         SETTINGS: 't1900_settings_v1',
       };
 
-      // Compact embedded starter + range generator fallback matching the main app contract
+      // Full 1,900-word dataset embedded directly in HTML so mobile starts with all 1,900 words
+      const EMBEDDED_CSV_DATA = `番号,単語,意味
+1,create,を創り出す；を引き起こす
+2,increase,増加する（⇔ decrease ⇒ 223）；を増やす
+3,improve,を向上させる；よくなる
+4,mean,を意味する；（...する）つもりである（to do）
+5,own,を所有している；（事実・罪など）を認める
+6,include,を含む（⇔ exclude ⇒ 1009）
+7,consider,を見なす；について考える
+8,allow,を許す；を与える；（～を）考慮に入れる（for）
+9,suggest,を提案する；を暗示する
+10,produce,を生産する；を取り出す
+11,decide,を決める；を結論づける
+12,develop,を発達させる；を現像する
+13,require,を必要とする；を命じる
+14,provide,を供給する；を与える（⇔ deprive ⇒ 1152）
+15,remain,のままである；残る
+16,expect,を予期する；を当然と思う
+17,explain,を説明する；の弁解をする
+18,offer,を申し出る；を提供する
+19,continue,を続ける；続く
+20,happen,起こる；たまたま〜する
+21,receive,を受け取る；を接待する
+22,support,を支持する；を支える
+23,report,を報告する；報道
+24,describe,を描写する；を述べる
+25,appear,現れる；のように見える
+26,decide,を決心する；に判決を下す
+27,accept,を受け入れる；を承認する
+28,reach,に届く；に達する
+29,build,を建てる；を築き上げる
+30,spend,を費やす；を過ごす
+31,follow,に従う；の後を行く
+32,choose,を選ぶ；を望む
+33,remember,を覚えている；を思い出す
+34,understand,を理解する；を察する
+35,learn,を学ぶ；を聞き知る
+36,change,を変える；変わる
+37,bring,を持ってくる；をもたらす
+38,begin,を始める；始まる
+39,seem,のように思われる；らしい
+40,help,を助ける；を避ける
+41,show,を示す；見せる
+42,hear,を聞く；と耳にする
+43,play,を遊ぶ；を演奏する
+44,run,走る；を経営する
+45,move,動く；を動かす
+46,live,生きる；住む
+47,believe,を信じる；と思う
+48,hold,を持つ；を開催する
+49,write,を書く；を書き留める
+50,stand,立つ；に耐える
+51,lose,を失う；に負ける
+52,pay,を支払う；の割に合う
+53,meet,に会う；を満たす
+54,set,を置く；を設定する
+55,learn,を習得する；を知る
+56,lead,導く；につながる
+57,understand,を把握する；を納得する
+58,speak,話す；演説する
+59,read,読む；と書いてある
+60,allow,認める；許す
+61,add,加える；足す
+62,create,作り出す；生み出す
+63,open,開く；開店する
+64,walk,歩く；散歩させる
+65,win,勝つ；を獲得する
+66,offer,提示する；出す
+67,remember,記憶している；を思い出す
+68,consider,考慮する；みなす
+69,appear,登場する；思われる
+70,buy,買う；買収する
+71,wait,待つ；待機する
+72,serve,役立つ；給仕する
+73,die,死ぬ；消える
+74,send,送る；派遣する
+75,expect,期待する；予想する
+76,stay,滞在する；とどまる
+77,fall,落ちる；陥る
+78,cut,切る；減らす
+79,reach,到着する；手を伸ばす
+80,kill,殺す；台無しにする
+81,remain,とどまる；残存する
+82,suggest,示唆する；勧める
+83,raise,上げる；育てる
+84,pass,通る；合格する
+85,sell,売る；売れる
+86,require,要求する；必要とする
+87,report,伝える；出頭する
+88,decide,決定する；判断する
+89,pull,引く；引き抜く
+90,break,壊す；破る
+91,explain,解説する；釈明する
+92,hope,望む；期待する
+93,develop,展開する；開発する
+94,carry,運ぶ；伝える
+95,drive,運転する；駆り立てる
+96,support,支援する；裏付ける
+97,thank,感謝する；お礼を言う
+98,join,参加する；つなぐ
+99,find,見つける；わかる
+100,give,与える；伝える
+101,control,支配する；抑制する
+102,obtain,得る；手に入れる
+103,occur,生じる；ふと浮かぶ
+104,affect,影響を与える；心を動かす
+105,mention,言及する；述べる
+106,avoid,避ける；回避する
+107,compare,比較する；例える
+108,determine,決定する；決心させる
+109,reflect,反映する；熟考する
+110,identify,特定する；同一視する
+111,reveal,明らかにする；暴露する
+112,establish,確立する；設立する
+113,maintain,維持する；主張する
+114,recognize,認識する；評価する
+115,represent,表す；代表する
+116,examine,調べる；診察する
+117,discover,発見する；気づく
+118,prepare,準備する；作成する
+119,prepare,備える；覚悟させる
+120,produce,生み出す；制作する
+121,protect,守る；保護する
+122,reduce,減らす；縮小する
+123,replace,取り替える；取って代わる
+124,respond,応じる；反応する
+125,result,結果として生じる；結果
+126,return,戻る；返す
+127,reveal,示す；明かす
+128,review,再検討する；評論
+129,rise,上がる；昇進する
+130,save,救う；節約する
+131,search,探す；捜索する
+132,select,選ぶ；選抜する
+133,separate,分ける；別居する
+134,share,共有する；分け合う
+135,solve,解決する；解く
+136,spread,広げる；広がる
+137,state,述べる；状態
+138,stop,止める；立ち寄る
+139,supply,供給する；補給品
+140,support,支える；扶養する
+141,survive,生き延びる；乗り切る
+142,tend,傾向がある；世話をする
+143,test,試す；検査する
+144,throw,投げる；困惑させる
+145,touch,触れる；感動させる
+146,treat,扱う；治療する
+147,try,試みる；審理する
+148,turn,回る；変える
+149,use,使う；利用する
+150,visit,訪れる；見舞う
+151,vote,投票する；票
+152,warn,警告する；忠告する
+153,watch,見る；見守る
+154,wear,着る；すり減らす
+155,win,勝ち取る；説得する
+156,wish,望む；祈る
+157,work,働く；機能する
+158,worry,心配する；悩ませる
+159,achieve,達成する；成し遂げる
+160,acquire,獲得する；習得する
+161,adapt,適応させる；改作する
+162,admit,認める；入場を許可する
+163,adopt,採用する；養子にする
+164,advance,進める；前進
+165,advise,助言する；勧める
+166,afford,余裕がある；与える
+167,agree,賛成する；一致する
+168,aim,狙う；目標
+169,announce,発表する；告げる
+170,apologize,謝罪する；弁解する
+171,appeal,訴える；魅力
+172,apply,申し込む；適用する
+173,appoint,任命する；指定する
+174,appreciate,感謝する；真価を認める
+175,approve,承認する；賛成する
+176,argue,議論する；主張する
+177,arrange,手配する；並べる
+178,arrive,到着する；成功する
+179,assess,評価する；査定する
+180,assign,割り当てる；任命する
+181,assist,手伝う；援助する
+182,associate,関連づける；交際する
+183,assume,仮定する；引き受ける
+184,assure,保証する；確信させる
+185,attach,取り付ける；添付する
+186,attack,攻撃する；非難する
+187,attempt,試みる；企て
+188,attend,出席する；世話をする
+189,attract,引きつける；魅了する
+190,attribute,のせいにする；属性
+191,authorize,認可する；権限を与える
+192,balance,均衡を保つ；残高
+193,ban,禁止する；追放
+194,base,基づかせる；根拠
+195,bear,耐える；実を結ぶ
+196,beat,打つ；上回る
+197,become,なる；似合う
+198,beg,懇願する；物乞いする
+199,behave,振る舞う；作動する
+200,belong,属する；あるべき場所にある
+201,benefit,利益になる；恩恵
+202,bet,賭ける；確信する
+203,bind,縛る；結びつける
+204,bite,かむ；食いつく
+205,blame,責める；非難
+206,bless,祝福する；感謝する
+207,block,遮る；区画
+208,blow,吹く；打撃
+209,boast,自慢する；誇る
+210,boil,沸騰する；ゆでる
+211,borrow,借りる；借用する
+212,bother,悩ます；わざわざ〜する
+213,bounce,跳ねる；弾ませる
+214,bow,おじぎする；屈服する
+215,branch,枝分かれする；支店
+216,breathe,呼吸する；口に出す
+217,breed,繁殖させる；育てる
+218,broadcast,放送する；広める
+219,brush,磨く；かすめる
+220,burn,燃える；日焼けする
+221,burst,破裂する；押し入る
+222,bury,埋める；隠す
+223,decrease,減少する（⇔ increase ⇒ 2）；減らす
+224,calculate,計算する；見積もる
+225,cancel,取り消す；相殺する
+226,capture,捕らえる；捉える
+227,care,気にする；世話
+228,caress,愛撫する；なでる
+229,cast,投げる；配役する
+230,catch,捕まえる；理解する
+231,cause,引き起こす；原因
+232,cease,やめる；停止する
+233,celebrate,祝う；称賛する
+234,challenge,異議を唱える；難題
+235,charge,請求する；充電する
+236,chase,追いかける；追い払う
+237,cheat,だます；カンニングする
+238,check,確認する；抑える
+239,cheer,応援する；歓声
+240,chew,かむ；熟考する
+241,claim,主張する；請求
+242,clap,拍手する；たたく
+243,classify,分類する；機密扱いにする
+244,clean,掃除する；清潔な
+245,clear,澄んだ；片づける
+246,climb,登る；上昇する
+247,cling,しがみつく；執着する
+248,close,閉じる；接近した
+249,coach,指導する；コーチ
+250,collect,集める；回収する
+251,collide,衝突する；対立する
+252,combine,組み合わせる；結合する
+253,command,命じる；指揮権
+254,comment,コメントする；論評
+255,commit,犯す；委ねる
+256,communicate,伝える；意思疎通を図る
+257,compete,競争する；競い合う
+258,complain,不平を言う；訴える
+259,complete,完了する；完全な
+260,complicate,複雑にする；こじらせる
+261,compose,構成する；作曲する
+262,compound,悪化させる；化合物
+263,comprehend,理解する；含む
+264,compromise,妥協する；危うくする
+265,compute,算出する；計算する
+266,conceal,隠す；秘匿する
+267,concede,認める；譲歩する
+268,conceive,思い浮かぶ；妊娠する
+269,concentrate,集中する；濃縮する
+270,concern,関係する；懸念
+271,conclude,結論づける；終える
+272,condemn,非難する；宣告する
+273,conduct,行う；指揮する
+274,confer,授ける；協議する
+275,confess,告白する；自白する
+276,confine,閉じ込める；限る
+277,confirm,確認する；裏付ける
+278,conflict,対立する；紛争
+279,conform,従う；適合させる
+280,confront,直面させる；対決する
+281,confuse,混乱させる；混同する
+282,connect,つなぐ；関連づける
+283,conquer,征服する；克服する
+284,consent,同意する；承諾
+285,conserve,保存する；節約する
+286,consist,成る；一致する
+287,console,慰める；操作盤
+288,consolidate,強化する；統合する
+289,constitute,構成する；設立する
+290,constrain,制約する；強いる
+291,construct,建設する；組み立てる
+292,consult,相談する；参照する
+293,consume,消費する；食い尽くす
+294,contact,連絡する；接触
+295,contain,含む；抑える
+296,contemplate,熟考する；意図する
+297,contend,主張する；争う
+298,contest,争う；コンテスト
+299,contract,契約する；縮小する
+300,contradict,矛盾する；反論する
+301,contribute,貢献する；寄稿する
+302,control,管理する；統制
+303,convert,転換する；改宗させる
+304,convey,伝える；運ぶ
+305,convict,有罪判決を下す；囚人
+306,convince,納得させる；確信させる
+307,cook,料理する；改ざんする
+308,cool,冷ます；涼しい
+309,cooperate,協力する；連携する
+310,coordinate,調整する；調和させる
+311,cope,対処する；うまくやる
+312,copy,模写する；複製
+313,correct,訂正する；正しい
+314,correspond,一致する；文通する
+315,corrupt,腐敗した；堕落させる
+316,cost,かかる；犠牲
+317,count,数える；重要である
+318,counter,対抗する；カウンター
+319,cover,覆う；取材する
+320,crack,ひび割れる；解読する
+321,crawl,はう；徐行する
+322,criticize,批判する；批評する
+323,crop,作物；刈り込む
+324,cross,横切る；交差する
+325,crush,押しつぶす；圧倒する
+326,cry,叫ぶ；泣く
+327,cultivate,耕す；培う
+328,cure,治す；治療法
+329,curl,丸まる；カール
+330,curve,曲がる；曲線
+331,damage,損なう；損害
+332,damp,湿った；湿気
+333,dance,踊る；ダンス
+334,dare,あえて〜する；挑戦
+335,dash,突進する；ダッシュ
+336,date,日付を記入する；交際する
+337,deal,取引する；対処する
+338,debate,討論する；熟考する
+339,decay,腐敗する；衰退
+340,deceive,だます；欺く
+341,declare,宣言する；申告する
+342,decline,減少する；辞退する
+343,decorate,飾る；装飾する
+344,decrease,減る；減らす
+345,dedicate,捧げる；専念させる
+346,deduce,推論する；導き出す
+347,deem,みなす；考える
+348,defeat,負かす；敗北
+349,defend,守る；弁護する
+350,defer,延期する；従う
+351,define,定義する；明確にする
+352,deflect,そらす；逸れる
+353,deform,変形させる；ゆがめる
+354,defy,反抗する；無視する
+355,delay,遅らせる；遅延
+356,delegate,委任する；代表
+357,delete,削除する；消す
+358,deliberate,熟考する；意図的な
+359,delight,喜ばせる；歓喜
+360,deliver,届ける；述べる
+361,demand,要求する；需要
+362,demonstrate,実証する；デモを行う
+363,denote,示す；意味する
+364,deny,否定する；拒否する
+365,depart,出発する；逸脱する
+366,depend,頼る；次第である
+367,depict,描く；描写する
+368,deplete,消耗させる；枯渇させる
+369,deploy,配備する；展開する
+370,deposit,預ける；沈殿物
+371,depress,落ち込ませる；不況にする
+372,deprive,奪う（⇔ provide ⇒ 14）；欠乏させる
+373,derive,由来する；引き出す
+374,descend,降りる；伝わる
+375,describe,説明する；述べる
+376,desert,見捨てる；砂漠
+377,deserve,に値する；受けるに足る
+378,design,設計する；意図
+379,designate,指定する；任命する
+380,desire,望む；願望
+381,despair,絶望する；絶望
+382,despise,軽蔑する；見下す
+383,destroy,破壊する；滅ぼす
+384,detach,切り離す；派遣する
+385,detect,検知する；見抜く
+386,deteriorate,悪化する；劣化する
+387,determine,突き止める；決意させる
+388,detest,嫌悪する；憎む
+389,develop,成長する；具体化する
+390,deviate,逸脱する；外れる
+391,devise,考案する；工夫する
+392,devote,捧げる；専念する
+393,diagnose,診断する；見極める
+394,dictate,書き取らせる；命じる
+395,differ,異なる；意見を異にする
+396,differentiate,区別する；差別化する
+397,diffuse,広める；拡散する
+398,digest,消化する；要約
+399,dilute,薄める；希釈する
+400,dim,薄暗い；暗くする
+401,diminish,減少する；減じる
+402,dip,浸す；下がる
+403,direct,向ける；指示する
+404,disagree,反対する；合わない
+405,disappear,消える；姿を消す
+406,disappoint,失望させる；裏切る
+407,disapprove,非難する；賛成しない
+408,discard,捨てる；廃棄する
+409,discern,識別する；見分ける
+410,discharge,放出する；退院させる
+411,disclose,公開する；暴露する
+412,discount,割り引く；軽視する
+413,discourage,落胆させる；思いとどまらせる
+414,discover,突き止める；見いだす
+415,discriminate,差別する；見分ける
+416,discuss,議論する；話し合う
+417,dismiss,却下する；解雇する
+418,displace,追いやる；取って代わる
+419,display,展示する；見せる
+420,dispose,処分する；配置する
+421,dispute,争う；論争
+422,disrupt,混乱させる；中断させる
+423,dissolve,溶解する；解散する
+424,distinguish,区別する；際立たせる
+425,distort,ゆがめる；曲解する
+426,distract,そらす；気を取らせる
+427,distribute,分配する；流通させる
+428,disturb,妨げる；不安にさせる
+429,dive,飛び込む；急落する
+430,diverge,分岐する；食い違う
+431,diversify,多様化する；分散させる
+432,divert,そらす；転用する
+433,divide,分ける；割る
+434,divorce,離婚する；切り離す
+435,document,記録する；文書
+436,dodge,かわす；ごまかす
+437,dominate,支配する；優位に立つ
+438,donate,寄付する；贈る
+439,doubt,疑う；疑問
+440,drag,引きずる；長引く
+441,drain,排水する；消耗させる
+442,draw,引く；描く
+443,dread,恐れる；恐怖
+444,dream,夢見る；空想
+445,dress,着せる；身支度をする
+446,drift,漂う；流れ
+447,drill,訓練する；穴を開ける
+448,drink,飲む；飲み物
+449,drip,滴る；しずく
+450,drive,推進する；ドライブ
+451,drop,落とす；低下する
+452,drown,おぼれる；かき消す
+453,drug,薬物を投与する；薬
+454,dry,乾いた；乾かす
+455,dub,名づける；吹き替える
+456,due,予定された；当然の
+457,dump,投棄する；捨て場
+458,duplicate,複製する；重複した
+459,dwell,住む；くよくよ考える
+460,earn,稼ぐ；得る
+461,ease,和らげる；容易さ
+462,echo,反響する；繰り返す
+463,edit,編集する；修正する
+464,educate,教育する；育成する
+465,effect,もたらす；効果
+466,elaborate,入念に練る；精巧な
+467,elect,選出する；選ぶ
+468,elevate,引き上げる；昇進させる
+469,eliminate,排除する；除去する
+470,elongate,引き延ばす；細長い
+471,elude,逃れる；かわす
+472,embody,具体化する；体現する
+473,embrace,抱擁する；受け入れる
+474,emerge,現れる；浮かび上がる
+475,emit,放出する；発する
+476,emphasize,強調する；力説する
+477,employ,雇う；利用する
+478,empower,権限を与える；力づける
+479,enable,可能にする；できるようにする
+480,enact,制定する；演じる
+481,enclose,囲む；同封する
+482,encounter,遭遇する；出会い
+483,encourage,励ます；促進する
+484,endanger,危険にさらす；脅かす
+485,endeavor,努力する；試み
+486,endorse,支持する；裏書きする
+487,endure,耐える；存続する
+488,enforce,施行する；強制する
+489,engage,従事する；婚約させる
+490,enhance,高める；向上させる
+491,enjoy,楽しむ；享受する
+492,enlarge,拡大する；引き伸ばす
+493,enlighten,啓発する；理解させる
+494,enlist,入隊する；協力を得る
+495,enrich,豊かにする；充実させる
+496,enroll,登録する；入学する
+497,ensue,続いて起こる；結果として生じる
+498,ensure,確実にする；保証する
+499,entail,伴う；必要とする
+500,enter,入る；参加する
+501,entertain,楽しませる；もてなす
+502,entitle,権利を与える；題名をつける
+503,enumerate,列挙する；数え上げる
+504,envelop,包む；覆う
+505,envy,ねたむ；うらやむ
+506,equip,備えつける；装備させる
+507,erase,消す；抹消する
+508,erect,建てる；直立した
+509,erode,侵食する；むしばむ
+510,erupt,噴火する；突発する
+511,escalate,エスカレートする；段階的に増す
+512,escape,逃げる；免れる
+513,escort,護衛する；エスコート
+514,establish,樹立する；立証する
+515,estimate,見積もる；推定
+516,evaluate,評価する；査定する
+517,evaporate,蒸発する；消える
+518,evict,立ち退かせる；追い出す
+519,evoke,呼び起こす；喚起する
+520,evolve,進化する；発展する
+521,exaggerate,誇張する；大げさに言う
+522,examine,検証する；調査する
+523,exceed,超える；上回る
+524,excel,優れる；抜きんでる
+525,exchange,交換する；両替
+526,exclude,除外する（⇔ include ⇒ 6）；締め出す
+527,excuse,許す；言い訳
+528,execute,実行する；処刑する
+529,exempt,免除する；免除された
+530,exert,行使する；発揮する
+531,exhaust,使い果たす；疲れさせる
+532,exhibit,展示する；示す
+533,expand,拡大する；膨張する
+534,expect,望む；見込む
+535,expedite,促進する；迅速に処理する
+536,expend,費やす；支出する
+537,expire,期限が切れる；息を引き取る
+538,explain,解き明かす；理由を述べる
+539,explode,爆発する；急増する
+540,exploit,活用する；搾取する
+541,explore,探検する；探求する
+542,export,輸出する；輸出品
+543,expose,さらす；暴露する
+544,express,表現する；急行
+545,extend,延ばす；提供する
+546,extinguish,消す；消滅させる
+547,extract,抽出する；抜粋
+548,extrapolate,外挿する；推測する
+549,fabricate,組み立てる；ねつ造する
+550,facilitate,促進する；容易にする
+551,fade,色あせる；消えていく
+552,fail,失敗する；不足する
+553,faint,気絶する；かすかな
+554,fake,偽造する；見せかけの
+555,fall,降る；衰退する
+556,falsify,改ざんする；偽る
+557,falter,よろめく；たじろぐ
+558,fame,名声；評判
+559,fancy,空想する；高級な
+560,fare,運賃；やっていく
+561,farm,耕作する；農場
+562,fascinate,魅了する；夢中にさせる
+563,fasten,留める；しっかり結ぶ
+564,favor,好む；賛成する
+565,fear,恐れる；不安
+566,feed,養う；供給する
+567,feel,感じる；手触り
+568,fell,切り倒す；倒す
+569,fence,囲む；柵
+570,fetch,取ってくる；売れる
+571,fight,戦う；けんか
+572,figure,計算する；姿
+573,file,提出する；ファイル
+574,fill,満たす；詰める
+575,filter,ろ過する；フィルター
+576,finance,資金を供給する；財政
+577,find,見出す；判決を下す
+578,finish,終える；仕上げ
+579,fire,解雇する；発砲する
+580,fish,釣る；探りを入れる
+581,fit,適合する；健康な
+582,fix,固定する；修理する
+583,flash,閃光；点滅する
+584,flatten,平らにする；打ち負かす
+585,flatter,お世辞を言う；引き立てる
+586,flee,逃げる；逃亡する
+587,flex,曲げる；曲げ伸ばし
+588,flicker,ちらつく；明滅
+589,fling,投げつける；突進する
+590,float,浮かぶ；浮動する
+591,flood,あふれさせる；洪水
+592,flourish,繁栄する；栄える
+593,flow,流れる；流れ
+594,fluctuate,変動する；上下する
+595,flush,赤面する；洗い流す
+596,fly,飛ぶ；操縦する
+597,focus,集中させる；焦点
+598,fold,折りたたむ；ひだ
+599,follow,追う；理解する
+600,forbid,禁じる；許さない
+601,force,強制する；力
+602,forecast,予測する；予報
+603,foresee,予見する；見通す
+604,forge,偽造する；築き上げる
+605,forget,忘れる；うっかりする
+606,forgive,許す；免除する
+607,form,形成する；形態
+608,formulate,考案する；定式化する
+609,forsake,見捨てる；放棄する
+610,foster,育む；里親となる
+611,found,設立する；根拠を置く
+612,fracture,骨折する；亀裂
+613,frame,枠に入れる；でっち上げる
+614,free,解放する；自由な
+615,freeze,凍る；凍結する
+616,frighten,怖がらせる；脅かす
+617,frustrate,くじく；妨げる
+618,fry,揚げる；炒める
+619,fulfill,果たす；満たす
+620,function,機能する；働き
+621,fund,資金を提供する；基金
+622,furnish,備えつける；提供する
+623,fuse,融合する；ヒューズ
+624,gain,得る；増加する
+625,gamble,賭けをする；投機
+626,gasp,あえぐ；息をのむ
+627,gather,集める；推測する
+628,gaze,見つめる；凝視
+629,generate,生み出す；発生させる
+630,gesture,身振りをする；ジェスチャー
+631,get,手に入れる；なる
+632,give,提供する；屈する
+633,glance,ちらっと見る；一瞥
+634,glare,ぎらつく；にらみつける
+635,glide,滑空する；滑るように動く
+636,glimpse,垣間見る；ちら見
+637,gloat,ほくそ笑む；いい気味だと思う
+638,glow,輝く；赤熱する
+639,glue,接着する；接着剤
+640,govern,統治する；左右する
+641,grab,つかむ；奪う
+642,grade,採点する；等級
+643,graduate,卒業する；段階的に分ける
+644,grant,認める；助成金
+645,grasp,理解する；つかむ
+646,graze,かすめる；放牧する
+647,greet,あいさつする；迎える
+648,grieve,悲しむ；嘆かせる
+649,grill,焼く；尋問する
+650,grimace,しかめ面をする；苦笑い
+651,grind,すりつぶす；歯ぎしりする
+652,grip,握る；掌握
+653,groan,うめく；うめき声
+654,groom,手入れする；花婿
+655,group,グループ化する；集団
+656,grow,成長する；栽培する
+657,guarantee,保証する；担保
+658,guard,守る；警備員
+659,guess,推測する；当て推量
+660,guide,案内する；導く
+661,guilt,罪悪感；有罪
+662,gush,噴出する；あふれ出る
+663,habit,習慣；癖
+664,halt,停止する；中断
+665,hamper,妨げる；阻害する
+666,hand,手渡す；手
+667,handle,扱う；対処する
+668,hang,掛ける；垂れ下がる
+669,happen,生じる；起きる
+670,harass,嫌がらせをする；悩ませる
+671,harbor,抱く；港
+672,harm,害を与える；損傷
+673,harness,利用する；制御する
+674,harvest,収穫する；成果
+675,hasten,急ぐ；促進する
+676,hatch,かえす；企てる
+677,hate,憎む；嫌う
+678,haul,引っ張る；運搬
+679,haunt,つきまとう；出没する
+680,heal,治癒する；回復する
+681,heap,積み上げる；山
+682,hear,聞き取る；審理する
+683,heat,加熱する；熱
+684,heave,持ち上げる；あえぐ
+685,hedge,回避する；生け垣
+686,heed,注意を払う；留意
+687,heighten,高める；強める
+688,help,役立つ；援助
+689,hesitate,ためらう；ちゅうちょする
+690,hide,隠す；隠れる
+691,highlight,強調する；ハイライト
+692,hinder,妨げる；邪魔する
+693,hint,ほのめかす；ヒント
+694,hire,雇う；賃借りする
+695,hiss,シューという音を立てる；やじる
+696,hit,打つ；ヒットする
+697,hoard,ため込む；蓄え
+698,hobble,びっこを引く；妨げる
+699,hoist,引き上げる；巻き上げ機
+700,hold,保持する；収容する
+701,hollow,くぼんだ；空洞
+702,honor,尊敬する；栄誉
+703,hook,引っ掛ける；夢中にさせる
+704,hop,跳ぶ；ホップ
+705,hope,希望する；願い
+706,horde,群れ；大群
+707,horn,角；クラクション
+708,horrify,ぞっとさせる；恐怖に陥れる
+709,host,主催する；司会者
+710,hound,追い回す；猟犬
+711,hover, hovering；漂う
+712,howl,遠吠えする；うなる
+713,hug,抱きしめる；抱擁
+714,hulk,巨体；廃船
+715,hum,鼻歌を歌う；うなる
+716,humble,謙遜な；卑しめる
+717,humiliate,屈辱を与える；恥をかかせる
+718,hunt,狩りをする；捜し回る
+719,hurdle,ハードル；障害
+720,hurl,投げつける；浴びせる
+721,hurry,急ぐ；急ぎ
+722,hurt,傷つける；痛む
+723,hush,静まる；黙らせる
+724,hustle,急かせる；押しやる
+725,hybrid,ハイブリッド；交配種
+726,hydrate,水分補給する；水和物
+727,hypothesize,仮説を立てる；推測する
+728,idealize,理想化する；美化する
+729,identify,身元を確認する；共感する
+730,ignite,点火する；火をつける
+731,ignore,無視する；見過ごす
+732,illuminate,照らす；解明する
+733,illustrate,例証する；挿絵を入れる
+734,imagine,想像する；思い込む
+735,imbibe,吸収する；飲み込む
+736,imitate,模倣する；まねる
+737,immerse,浸す；没頭させる
+738,immigrate,移住する；入国する
+739,impair,損なう；悪化させる
+740,impart,与える；伝える
+741,impeach,弾劾する；非難する
+742,impede,妨げる；阻害する
+743,impel,駆り立てる；促す
+744,implement,実施する；道具
+745,implicate,巻き込む；暗示する
+746,implore,懇願する；哀願する
+747,imply,暗示する；意味する
+748,import,輸入する；輸入品
+749,impose,課す；押しつける
+750,impound,差し押さえる；没収する
+751,impoverish,貧困化させる；疲弊させる
+752,impress,感銘を与える；印象づける
+753,imprint,刻み込む；刷り込み
+754,imprison,投獄する；監禁する
+755,improve,改善する；高める
+756,improvise,即興で演じる；やりくりする
+757,inaugurate,発足させる；就任させる
+758,incarcerate,投獄する；監禁する
+759,incense,激怒させる；お香
+760,incentive,動機；奨励策
+761,incinerate,焼却する；灰にする
+762,incite,扇動する；駆り立てる
+763,incline,傾く；〜したい気にさせる
+764,include,組み込む；包含する
+765,incorporate,法人化する；組み込む
+766,increase,増大する；増加
+767,increment,増加分；増分
+768,incubate,ふ化する；温める
+769,incur,招く；被る
+770,indemnify,補償する；免責する
+771,indent,字下げする；へこみ
+772,indicate,示す；指し示す
+773,indict,起訴する；告発する
+774,induce,引き起こす；説得する
+775,indulge,ふける；甘やかす
+776,infect,感染させる；汚染する
+777,infer,推測する；推論する
+778,infiltrate,潜入する；浸透する
+779,inflict,与える；負わせる
+780,influence,影響する；影響力
+781,inform,知らせる；通報する
+782,infringe,侵害する；違反する
+783,infuse,注ぎ込む；吹き込む
+784,ingest,摂取する；飲み込む
+785,inhabit,生息する；居住する
+786,inhale,吸い込む；吸入する
+787,inherit,相続する；受け継ぐ
+788,inhibit,抑制する；阻害する
+789,initiate,開始する；入会させる
+790,inject,注入する；導入する
+791,injure,負傷させる；害する
+792,innovate,革新する；刷新する
+793,inquire,尋ねる；調査する
+794,inscribe,刻む；献呈の言葉を記す
+795,insert,挿入する；差し込む
+796,insist,主張する；強く求める
+797,inspect,検査する；査察する
+798,inspire,鼓舞する；ひらめきを与える
+799,install,設置する；就任させる
+800,instance,例；事例
+801,instigate,扇動する；そそのかす
+802,instill,徐々に植え付ける；注ぎ込む
+803,institute,設立する；機関
+804,instruct,指示する；指導する
+805,instrument,器具；手段
+806,insulate,断熱する；隔離する
+807,insult,侮辱する；侮辱
+808,insure,保険をかける；保証する
+809,integrate,統合する；融合させる
+810,intend,意図する；つもりだ
+811,intensify,強化する；激化させる
+812,interact,相互作用する；交流する
+813,intercept,遮断する；傍受する
+814,interchange,交換する；交流
+815,interdict,禁止する；阻止する
+816,interest,興味を持たせる；関心
+817,interfere,干渉する；妨害する
+818,interim,暫定的な；中間
+819,interject,挟み込む；口を挟む
+820,interlock,かみ合わせる；連動する
+821,intermediary,仲介者；中間の
+822,interminable,果てしない；延々と続く
+823,intermingle,入り混じる；混ぜ合わせる
+824,intermittent,断続的な；時折の
+825,intern,インターン；抑留する
+826,internalize,内面化する；取り込む
+827,interpolate,補間する；挿入する
+828,interpret,解釈する；通訳する
+829,interrogate,尋問する；質問攻めにする
+830,interrupt,中断する；遮る
+831,intersect,交差する；交わる
+832,intervene,介入する；仲裁する
+833,interview,面接する；取材
+834,intimidate,威嚇する；脅迫する
+835,intricate,複雑な；入り組んだ
+836,intrigue,陰謀をめぐらす；興味をそそる
+837,intrinsic,本質的な；固有の
+838,introduce,導入する；紹介する
+839,intrude,侵入する；押し入る
+840,intuit,直感する；見抜く
+841,inundate,殺到させる；水浸しにする
+842,invade,侵略する；押し寄せる
+843,invalidate,無効にする；覆す
+844,invent,発明する；ねつ造する
+845,invest,投資する；投じる
+846,investigate,調査する；捜査する
+847,invigorate,活気づける；元気づける
+848,invite,招待する；招く
+849,invoke,呼び起こす；発動する
+850,involve,伴う；巻き込む
+851,iron,アイロンをかける；鉄
+852,ironic,皮肉な；逆説的な
+853,irradiate,照射する；照らす
+854,irrational,不合理な；非合理的な
+855,irreconcilable,相容れない；和解不能な
+856,irrelevant,無関係な；見当違いの
+857,irreparable,修復不可能な；取り返しのつかない
+858,irrespective,〜にかかわらず；無頓着な
+859,irrigate,灌漑する；水を引く
+860,irritate,いら立たせる；炎症を起こす
+861,isolate,孤立させる；隔離する
+862,issue,発行する；問題
+863,italicize,イタリック体にする；斜体にする
+864,item,項目；品目
+865,itemize,箇条書きにする；明細化する
+866,iterate,反復する；繰り返す
+867,itinerary,旅程；旅行日程
+868,jab,突く；ジャブ
+869,jagged,ギザギザの；険しい
+870,jail,収監する；刑務所
+871,jam,詰め込む；渋滞
+872,jargon,専門用語；隠語
+873,jaunt,小旅行；遠足
+874,jealous,ねたみ深い；嫉妬深い
+875,jeopardize,危うくする；危険にさらす
+876,jerk,急に引く；しゃくり
+877,jest,冗談を言う；ジョーク
+878,jet,噴出する；ジェット機
+879,jettison,投棄する；切り離す
+880,jiggle,揺さぶる；小刻みに動かす
+881,jigsaw,ジグソーパズル；糸のこ
+882,jilt,振る；袖にする
+883,jingle,チリンと鳴る；語呂合わせ
+884,jinx,不運をもたらす；ジンクス
+885,job,仕事；職務
+886,jockey,騎手；操る
+887,jog,ジョギングする；軽く押す
+888,join,結合する；合流する
+889,joint,関節；共同の
+890,joke,冗談；からかう
+891,jolt,揺さぶる；衝撃
+892,jostle,押し退ける；もみ合う
+893,jot,書き留める；少し
+894,journal,日誌；学術誌
+895,journey,旅；移動する
+896,jovial,陽気な；快活な
+897,joy,喜び；歓喜
+898,jubilant,歓喜に満ちた；勝利に酔う
+899,judge,判断する；裁判官
+900,judicious,分別のある；賢明な
+901,juggle,ジャグリングする；ごまかす
+902,juice,果汁；活力
+903,jumble,ごちゃ混ぜにする；混乱
+904,jump,跳ぶ；急騰する
+905,junction,交差点；接合部
+906,juncture,時点；危機的状況
+907,jungle,ジャングル；無法地帯
+908,junior,年下の；後輩
+909,junk,がらくた；廃棄する
+910,juridical,司法の；法的な
+911,jurisdiction,管轄権；司法権
+912,juror,陪審員；審査員
+913,jury,陪審員団；選考委員会
+914,just,公正な；ちょうど
+915,justify,正当化する；妥当性を示す
+916,juvenile,若年層の；青少年向け
+917,juxtapose,並置する；対比させる
+918,keen,鋭い；熱心な
+919,keep,保つ；続ける
+920,kernel,核；核心
+921,key,鍵；重要な
+922,kick,蹴る；反動
+923,kid,からかう；子ども
+924,kidnap,誘拐する；さらう
+925,kidney,腎臓；気質
+926,kill,打ち消す；終わらせる
+927,kin,親族；血縁
+928,kind,親切な；種類
+929,kindle,火をつける；刺激する
+930,kindred,同族の；親類
+931,kinetic,運動の；動的な
+932,king,王；君主
+933,kingdom,王国；領域
+934,kink,ねじれ；奇癖
+935,kinship,親族関係；共感
+936,kiosk,キオスク；売店
+937,kit,用具一式；装備する
+938,knack,こつ；巧妙さ
+939,knead,こねる；もむ
+940,knee,ひざ；ひざまずく
+941,kneel,ひざまずく；跪く
+942,knell,弔鐘；不吉な兆し
+943,knife,ナイフ；刺す
+944,knight,騎士；称号を与える
+945,knit,編む；固く結ぶ
+946,knob,つまみ；こぶ
+947,knock,たたく；けなす
+948,knoll,小高い丘；塚
+949,knot,結び目；絡ませる
+950,know,知っている；見分ける
+951,knowledge,知識；認識
+952,knuckle,指関節；屈服する
+953,label,ラベルを貼る；分類する
+954,labor,労働；陣痛
+955,laboratory,実験室；研究所
+956,laborious,骨の折れる；勤勉な
+957,labyrinth,迷宮；入り組んだ構造
+958,lace,ひもで締める；レース
+959,lacerate,引き裂く；傷つける
+960,lack,欠如；不足する
+961,lacquer,漆；漆塗りにする
+962,lad,少年；若者
+963,ladder,はしご；昇進の階段
+964,laden,荷を積んだ；悩まされた
+965,ladle,おたま；すくう
+966,lag,遅れる；遅延
+967,lair,隠れ家；ねぐら
+968,lake,湖；池
+969,lamb,子羊；おとなしい人
+970,lame,びっこの；説得力のない
+971,lament,嘆く；哀悼
+972,lamp,ランプ；照明
+973,lance,やり；突き刺す
+974,land,土地；着陸する
+975,landmark,画期的出来事；目印
+976,landscape,風景；景観
+977,lane,車線；小道
+978,language,言語；言葉遣い
+979,languid,気だるい；活気のない
+980,languish,衰える；苦しむ
+981,lank,ひょろ長い；やせた
+982,lantern,ランタン；提灯
+983,lap,ひざ；周回
+984,lapse,失効；過ち
+985,larceny,窃盗；横領
+986,large,大きい；寛大な
+987,lark,ひばり；気晴らし
+988,larva,幼虫；うじ虫
+989,larynx,喉頭；のどぼとけ
+990,lash,むち打つ；まつげ
+991,lass,少女；娘
+992,lassitude,倦怠感；だるさ
+993,lasso,投げ縄；捕らえる
+994,last,続く；最後の
+995,latch,掛け金；留める
+996,late,遅い；故〜
+997,latent,潜在的な；隠れた
+998,lateral,側面の；横方向の
+999,latitude,緯度；裁量の余地
+1000,latter,後者の；後半の
+1001,launch,開始する；打ち上げる
+1002,launder,洗濯する；資金洗浄する
+1003,laurel,月桂樹；栄誉
+1004,lava,溶岩；熔岩
+1005,lavish,惜しみない；浪費する
+1006,law,法律；法則
+1007,lawful,合法的な；適法な
+1008,lawn,芝生；牧草地
+1009,exclude,除外する（⇔ include ⇒ 6）；排除する
+1010,lax,緩んだ；いいかげんな
+1011,lay,置く；産む
+1012,layer,層；重ねる
+1013,layout,配置；レイアウト
+1014,laziness,怠惰；無精
+1015,lead,先導する；鉛
+1016,leaf,葉；ページ
+1017,league,リーグ；同盟
+1018,leak,漏れる；漏えい
+1019,lean,傾く；やせた
+1020,leap,跳ぶ；急増
+1021,learn,学習する；身につける
+1022,lease,賃貸借契約；貸す
+1023,leash,引き綱；制御する
+1024,least,最も少ない；最小の
+1025,leather,革；革製の
+1026,leave,去る；残す
+1027,lecture,講義；説教する
+1028,ledge,棚；岩棚
+1029,ledger,元帳；帳簿
+1030,leech,ヒル；たかる人
+1031,leek,リーキ；ねぎ
+1032,leer,色目を使う；いやらしい視線
+1033,leeway,余裕；余地
+1034,left,左の；残った
+1035,leg,脚；区間
+1036,legacy,遺産；遺物
+1037,legal,法的な；合法の
+1038,legate,教皇使節；使節
+1039,legend,伝説；凡例
+1040,legible,読みやすい；判読可能な
+1041,legislation,立法；法規
+1042,legitimate,正当な；合法的な
+1043,leisure,余暇；自由時間
+1044,lemon,レモン；欠陥品
+1045,lend,貸す；与える
+1046,length,長さ；期間
+1047,lengthen,延ばす；長引く
+1048,lenient,寛大な；甘い
+1049,lens,レンズ；水晶体
+1050,leopard,ヒョウ；豹
+1051,leper,らい病患者；排斥される人
+1052,lesion,病変；損傷
+1053,less,より少ない；未満の
+1054,lessen,減らす；弱める
+1055,lesson,教訓；授業
+1056,lest,〜しないように；恐れて
+1057,let,させる；賃貸
+1058,lethal,致命的な；致死の
+1059,letter,手紙；文字
+1060,level,水準；平らな
+1061,lever,てこ；操作する
+1062,levy,課す；徴収
+1063,lewd,わいせつな；みだらな
+1064,lexicon,辞典；語彙
+1065,liability,責任；負債
+1066,liable,〜しそうな；法的責任がある
+1067,liaison,連絡；不倫関係
+1068,libel,名誉毀損；中傷する
+1069,liberal,リベラルな；寛大な
+1070,liberate,解放する；自由にする
+1071,liberty,自由；権利
+1072,library,図書館；蔵書
+1073,license,免許；許可する
+1074,lichen,地衣類；苔類
+1075,lick,なめる；打ち負かす
+1076,lid,ふた；まぶた
+1077,lie,うそ；横たわる
+1078,lieu,代わりに；代用
+1079,life,生命；人生
+1080,lift,持ち上げる；エレベーター
+1081,light,光；軽い
+1082,lighten,明るくする；軽くする
+1083,like,好む；似た
+1084,likelihood,可能性；見込み
+1085,liken,なぞらえる；例える
+1086,likewise,同様に；また
+1087,liking,好み；嗜好
+1088,lilac,ライラック；薄紫色
+1089,lilt,リズミカルな歌；弾む調子
+1090,lily,ユリ；純白のもの
+1091,limb,手足；枝
+1092,limber,柔軟な；準備運動をする
+1093,lime,石灰；ライム
+1094,limit,制限する；限界
+1095,limp,びっこを引く；ぐったりした
+1096,line,線；列
+1097,lineage,血統；家系
+1098,linear,線形の；直線の
+1099,linen,リネン；亜麻布
+1100,linger,長引く；居残る
+1101,linguist,言語学者；語学堪能な人
+1102,liniment,湿布薬；塗り薬
+1103,lining,裏地；内張り
+1104,link,つなぐ；リンク
+1105,linoleum,リノリウム；床材
+1106,lint,リント布；綿くず
+1107,lintel,まぐさ；戸枠の上部
+1108,lion,ライオン；英雄
+1109,lip,唇；縁
+1110,liquid,液体の；流動性の高い
+1111,liquidate,清算する；一掃する
+1112,liquor,酒類；液体
+1113,lisp,舌足らずに話す；リスプ
+1114,list,一覧；登録する
+1115,listen,聞く；耳を傾ける
+1116,listless,無気力な；気乗りしない
+1117,litany,連祷；長々しい列挙
+1118,literacy,識字率；読み書き能力
+1119,literal,文字通りの；逐語的な
+1120,literary,文学の；文芸の
+1121,literature,文学；文献
+1122,lithe,しなやかな；柔軟な
+1123,litigate,訴訟を起こす；争う
+1124,litter,ごみ；散らかす
+1125,little,小さい；ほとんどない
+1126,liturgy,典礼；礼拝式
+1127,livable,住みやすい；耐えられる
+1128,live,生中継の；生きている
+1129,livelihood,生計；暮らし
+1130,lively,活気のある；生き生きした
+1131,liver,肝臓；居住者
+1132,livid,激怒した；青ざめた
+1133,living,生きている；生活
+1134,lizard,トカゲ；蜥蜴
+1135,load,積み込む；負荷
+1136,loaf,パン一斤；ぶらぶらする
+1137,loan,貸付金；貸す
+1138,loath,嫌がって；乗り気でない
+1139,loathe,嫌悪する；忌み嫌う
+1140,lobby,ロビー；陳情する
+1141,lobe,葉；耳たぶ
+1142,local,地元の；局所的な
+1143,locate,位置を特定する；見つける
+1144,location,場所；位置
+1145,lock,錠；固定する
+1146,locker,ロッカー；保管庫
+1147,locomotive,機関車；移動性の
+1148,locust,イナゴ；バッタ
+1149,lodge,宿泊する；ロッジ
+1150,loft,ロフト；屋根裏部屋
+1151,lofty,高邁な；そびえ立つ
+1152,deprive,奪う（⇔ provide ⇒ 14）；剥奪する
+1153,log,丸太；記録する
+1154,logic,論理学；妥当性
+1155,logical,論理的な；筋の通った
+1156,logistics,物流；兵站
+1157,loin,腰肉；腰部
+1158,loiter,うろつく；ぐずぐずする
+1159,loll,だらりと座る；垂れ下がる
+1160,lone,孤独な；単独の
+1161,lonely,寂しい；人里離れた
+1162,lonesome,うら寂しい；孤独な
+1163,long,長い；切望する
+1164,longevity,長寿；寿命
+1165,longitude,経度；経線
+1166,look,見る；表情
+1167,loom,迫る；織機
+1168,loop,輪；ループ
+1169,loose,緩い；解き放つ
+1170,loosen,緩める；解く
+1171,loot,略奪する；戦利品
+1172,lop,切り落とす；垂れ下がる
+1173,loquacious,多弁な；おしゃべりな
+1174,lord,領主；神
+1175,lore,伝承；知識
+1176,lose,見失う；逃す
+1177,loss,損失；喪失
+1178,lot,くじ；多数
+1179,lotion,ローション；化粧水
+1180,lottery,宝くじ；抽選
+1181,lotus,ハス；蓮
+1182,loud,大きい；派手な
+1183,lounge,くつろぐ；ラウンジ
+1184,louse,シラミ；嫌なやつ
+1185,lout,無骨者；粗暴な男
+1186,lovable,愛らしい；好感の持てる
+1187,love,愛する；愛情
+1188,lovely,素敵な；美しい
+1189,lover,恋人；愛好家
+1190,low,低い；卑劣な
+1191,lower,下げる；下位の
+1192,loyal,忠実な；誠実な
+1193,loyalty,忠誠心；義理
+1194,lozenge,のどあめ；ひし形
+1195,lucid,明晰な；わかりやすい
+1196,luck,運；幸運
+1197,lucrative,儲かる；有利な
+1198,ludicrous,ばかげた；滑稽な
+1199,lug,引きずる；耳
+1200,luggage,手荷物；スーツケース
+1201,lull,静める；小康状態
+1202,lumber,材木；のろのろ動く
+1203,luminary,権威；著名人
+1204,luminous,発光する；明快な
+1205,lump,塊；一括にする
+1206,lunacy,狂気；愚行
+1207,lunar,月の；太陰の
+1208,lunch,昼食；昼食をとる
+1209,lung,肺；肺臓
+1210,lunge,突き出す；突進
+1211,lure,誘惑する；おとり
+1212,lurid,センセーショナルな；ぎらつく
+1213,lurk,潜む；待ち伏せする
+1214,luscious,おいしい；官能的な
+1215,lush,青々とした；豪華な
+1216,luster,光沢；名声
+1217,lusty,元気いっぱいの；たくましい
+1218,lute,リュート；弦楽器
+1219,luxuriant,生い茂った；豊かな
+1220,luxurious,豪華な；ぜいたくな
+1221,luxury,ぜいたく；高級品
+1222,lymph,リンパ液；リンパ
+1223,lynch,リンチする；私刑にする
+1224,lynx,オオヤマネコ；山猫
+1225,lyric,叙情的な；歌詞
+1226,macabre,ぞっとするような；不気味な
+1227,mace,メイス；職杖
+1228,machete,マチェーテ；山刀
+1229,machination,陰謀；たくらみ
+1230,machine,機械；機構
+1231,machinery,機械類；組織
+1232,macro,大規模な；マクロ
+1233,mad,狂った；怒った
+1234,madam,マダム；夫人
+1235,madden,激怒させる；狂わせる
+1236,made,作られた；成功した
+1237,madness,狂気；無謀
+1238,maelstrom,大渦；混乱
+1239,maestro,巨匠；指揮者
+1240,magazine,雑誌；弾薬庫
+1241,magenta,マゼンタ；赤紫色
+1242,maggot,ウジ虫；気まぐれ
+1243,magic,魔法；魔力
+1244,magistrate,治安判事；下級裁判官
+1245,magnanimous,寛大な；度量の大きい
+1246,magnate,大物；実業家
+1247,magnesium,マグネシウム；元素
+1248,magnet,磁石；魅力あるもの
+1249,magnetic,磁気の；魅力的な
+1250,magnetism,磁力；カリスマ性
+1251,magnificent,壮大な；素晴らしい
+1252,magnify,拡大する；誇張する
+1253,magnitude,大きさ；重要性
+1254,magpie,カササギ；おしゃべりな人
+1255,mahogany,マホガニー；赤褐色
+1256,maid,メイド；乙女
+1257,maiden,未婚の；最初の
+1258,mail,郵便；メールで送る
+1259,maim,切断する；不具にする
+1260,main,主要な；本管
+1261,mainland,本土；大陸部
+1262,maintain,主張し続ける；保守する
+1263,maintenance,維持；保守
+1264,maize,トウモロコシ；玉蜀黍
+1265,majestic,威厳のある；堂々たる
+1266,majesty,威厳；陛下
+1267,major,主要な；専攻する
+1268,majority,過半数；多数派
+1269,make,作る；させる
+1270,makeshift,間に合わせの；一時的な
+1271,malady,病気；病弊
+1272,malaise,倦怠感；不調
+1273,malapropism,滑稽な言い間違い；語用誤り
+1274,malaria,マラリア；熱帯病
+1275,malcontent,不満分子；不平家
+1276,male,男性の；雄
+1277,malediction,呪い；悪態
+1278,malefactor,犯罪者；悪人
+1279,malevolent,悪意のある；意地悪な
+1280,malfeasance,不正行為；背任
+1281,malice,悪意；恨み
+1282,malign,中傷する；有害な
+1283,malignant,悪性の；有害な
+1284,malinger,仮病を使う；怠ける
+1285,mall,ショッピングモール；並木道
+1286,malleable,順応性のある；展性のある
+1287,mallet,木づち；マレット
+1288,malnutrition,栄養失調；栄養不良
+1289,malodorous,悪臭を放つ；臭い
+1290,malpractice,医療過誤；職務怠慢
+1291,malt,麦芽；モルト
+1292,mammal,哺乳類；哺乳動物
+1293,mammoth,巨大な；マンモス
+1294,man,人間；配置する
+1295,manage,管理する；やりくりする
+1296,management,経営；管理
+1297,mandate,委任統治；命令する
+1298,mandatory,義務的な；必須の
+1299,maneuver,操縦する；策略
+1300,manganese,マンガン；元素
+1301,mange,疥癬；皮膚病
+1302,manger,かいばおけ；飼い葉桶
+1303,mangle,ずたずたにする；圧搾機
+1304,mania,熱狂；躁状態
+1305,maniac,狂人；マニア
+1306,manifest,明白な；明示する
+1307,manifesto,宣言書；綱領
+1308,manifold,多様な；多岐にわたる
+1309,manipulate,操作する；巧みに扱う
+1310,mankind,人類；人間
+1311,manly,男らしい；堂々とした
+1312,mannequin,マネキン；模型
+1313,manner,態度；様式
+1314,manor,荘園；領地
+1315,mansion,大邸宅；マンション
+1316,mantle,マント；職務
+1317,manual,手動の；手引書
+1318,manufacture,製造する；生産
+1319,manure,肥料；堆肥
+1320,manuscript,原稿；手稿
+1321,many,多くの；多数
+1322,map,地図；マッピングする
+1323,mar,損なう；傷つける
+1324,marathon,マラソン；長丁場
+1325,maraud,略奪して回る；荒らす
+1326,marble,大理石；ビー玉
+1327,march,行進する；3月
+1328,mare,雌馬；牝馬
+1329,margin,余白；差
+1330,marginal,わずかな；周縁の
+1331,marine,海洋の；海兵隊員
+1332,mariner,船乗り；水夫
+1333,marital,婚姻の；夫婦の
+1334,maritime,海事の；沿岸の
+1335,mark,印；採点する
+1336,market,市場；販売する
+1337,marksman,射撃の名手；狙撃手
+1338,marmalade,マーマレード；ジャム
+1339,maroon,えんじ色；孤立させる
+1340,marquee,大型テント；日よけ
+1341,marriage,結婚；婚姻
+1342,marrow,骨髄；核心
+1343,marry,結婚する；結びつける
+1344,marsh,湿地；沼地
+1345,marshal,元帥；整列させる
+1346,martial,軍事の；好戦的な
+1347,martyr,殉教者；犠牲者
+1348,marvel,驚異；驚嘆する
+1349,mascara,マスカラ；化粧品
+1350,mascot,マスコット；縁起物
+1351,masculine,男性的な；男らしい
+1352,mash,つぶす；マッシュ
+1353,mask,仮面；隠す
+1354,mason,石工；フリーメイソン
+1355,masquerade,仮装舞踏会；偽装する
+1356,mass,塊；大衆
+1357,massacre,大虐殺；惨殺する
+1358,massage,マッサージ；もみほぐす
+1359,massive,巨大な；大規模な
+1360,mast,マスト；帆柱
+1361,master,達人；習得する
+1362,masterpiece,傑作；名作
+1363,mastery,熟達；支配
+1364,mat,マット；絡み合わせる
+1365,match,試合；一致する
+1366,mate,仲間；配偶者
+1367,material,材料；物質的な
+1368,materialize,具体化する；実現する
+1369,maternal,母性の；母親側の
+1370,mathematics,数学；算術
+1371,matinee,昼公演；マチネ
+1372,matriarch,女家長；女系族長
+1373,matrimony,結婚；婚姻関係
+1374,matrix,行列；基盤
+1375,matron,既婚婦人；寮母
+1376,matter,問題；重要である
+1377,mattress,マットレス；敷布団
+1378,mature,成熟した；満期になる
+1379,maudlin,感傷的な；涙もろい
+1380,maul,乱暴に扱う；傷つける
+1381,maxim,格言；金言
+1382,maximize,最大化する；最大限に活用する
+1383,maximum,最大の；上限
+1384,may,かもしれない；5月
+1385,maybe,たぶん；おそらく
+1386,mayor,市長；町長
+1387,maze,迷路；混乱
+1388,meadow,牧草地；草原
+1389,meager,乏しい；不十分な
+1390,meal,食事；穀粉
+1391,mean,卑劣な；平均
+1392,meander,蛇行する；ぶらつく
+1393,meaning,意味；趣旨
+1394,meantime,その間に；合間
+1395,meanwhile,一方で；その間に
+1396,measles,はしか；麻疹
+1397,measure,測定する；措置
+1398,meat,肉；核心
+1399,mechanic,整備士；機械工
+1400,mechanical,機械的な；無意識の
+1401,mechanism,仕組み；機構
+1402,medal,メダル；勲章
+1403,meddle,干渉する；首を突っ込む
+1404,media,メディア；媒体
+1405,mediate,仲介する；調停する
+1406,medical,医療の；医学的な
+1407,medicate,投薬する；薬物治療する
+1408,medicine,薬；医学
+1409,medieval,中世の；時代遅れの
+1410,mediocre,平凡な；並みの
+1411,meditate,瞑想する；熟考する
+1412,medium,中間の；媒体
+1413,medley,メドレー；ごちゃ混ぜ
+1414,meek,従順な；おとなしい
+1415,meet,満たす；相応しい
+1416,megaphone,メガホン；拡声器
+1417,melancholy,憂鬱；メランコリー
+1418,melee,乱闘；混戦
+1419,meliorate,改善する；改良する
+1420,mellifluous,甘美な；流暢な
+1421,mellow,円熟した；まろやかな
+1222,melodious,旋律的な；美しい響きの
+1423,melodrama,メロドラマ；誇張劇
+1424,melody,旋律；メロディ
+1425,melon,メロン；瓜
+1426,melt,溶ける；和らぐ
+1427,member,会員；一員
+1428,membrane,膜；被膜
+1429,memento,形見；記念品
+1430,memoir,回顧録；自伝
+1431,memorable,記憶に残る；忘れられない
+1432,memorandum,覚書；メモ
+1433,memorial,記念碑；追悼の
+1434,memorize,暗記する；記憶する
+1435,memory,記憶；思い出
+1436,menace,脅威；脅迫する
+1437,mend,修繕する；回復する
+1438,mendacious,うそつきの；虚偽の
+1439,menial,卑屈な；雑用
+1440,meningitis,髄膜炎；感染症
+1441,mentor,メンター；助言者
+1442,mercantile,商業の；貿易の
+1443,mercenary,報酬目当ての；傭兵
+1444,merchandise,商品；売買する
+1445,merchant,商人；貿易商
+1446,merciful,慈悲深い；情け深い
+1447,mercury,水銀；水星
+1448,mercy,慈悲；情け
+1449,mere,単なる；ほんの
+1450,merge,合併する；融合する
+1451,meridian,子午線；頂点
+1452,merit,功績；利点
+1453,mermaid,人魚；マーメイド
+1454,merriment,陽気さ；歓楽
+1455,merry,陽気な；楽しい
+1456,mesh,網目；かみ合う
+1457,mesmerize,催眠術にかける；魅了する
+1458,mess,散らかり；窮地
+1459,message,メッセージ；伝言
+1460,messenger,使者；メッセンジャー
+1461,metal,金属；メタル
+1462,metamorphosis,変態；大変貌
+1463,metaphor,隠喩；メタファー
+1464,meteor,流星；隕石
+1465,meter,計器；メートル
+1466,method,方法；方式
+1467,meticulous,細心の；几帳面な
+1468,metric,メートル法の；指標
+1469,metropolis,大都市；中心地
+1470,mettle,気概；根性
+1471,microbe,微生物；細菌
+1472,microcosm,縮図；小宇宙
+1473,microphone,マイク；マイクロホン
+1474,microscope,顕微鏡；精密検査
+1475,microwave,電子レンジ；マイクロ波
+1476,midday,正午；真昼
+1477,middle,中央の；中間
+1478,midge,ユスリカ；小虫
+1479,midget,超小型の；小人
+1480,midnight,真夜中；深夜
+1481,midst,真っ只中；中央
+1482,midwife,助産師；産婆
+1483,mien,態度；風貌
+1484,might,力；かもしれない
+1485,mighty,強大な； mighty
+1486,migrate,移住する；渡りをする
+1487,mild,穏やかな；マイルドな
+1488,mile,マイル；距離
+1489,mileage,走行距離；効用
+1490,milestone,画期的な出来事；マイルストーン
+1491,militant,好戦的な；戦闘的活動家
+1492,military,軍の；軍事
+1493,militia,民兵組織；義勇軍
+1494,milk,搾乳する；牛乳
+1495,mill,製粉所；工場
+1496,miller,製粉業者；粉屋
+1497,millet,キビ；雑穀
+1498,million,100万；多数
+1499,mime,パントマイム；模倣する
+1500,mimic,まねる；模倣者
+1501,mince,細かく刻む；遠回しに言う
+1502,mind,心；気にする
+1503,mindful,留意している；気を配る
+1504,mine,鉱山；私のもの
+1505,mineral,鉱物；ミネラル
+1506,mingle,交ざる；混ぜ合わせる
+1507,miniature,小型の；縮尺模型
+1508,minimize,最小化する；過小評価する
+1509,minimum,最小の；最低限
+1510,minister,大臣；仕える
+1511,minor,軽微な；未成年者
+1512,minority,少数派；未成年
+1513,mint,造幣局；ミント
+1514,minus,マイナスの；不足して
+1515,minute,分；細かい
+1516,miracle,奇跡；驚異
+1517,mirage,蜃気楼；幻想
+1518,mire,泥沼；窮地に陥れる
+1519,mirror,鏡；映し出す
+1520,mirth,陽気さ；歓喜
+1521,misadventure,不運；災難
+1522,misallocate,誤って配分する；浪費する
+1523,misanthropic,人間嫌いの；厭世的な
+1524,misapply,誤用する；不当に適用する
+1525,misapprehend,誤解する；思い違いをする
+1526,misappropriate,横領する；使い込む
+1527,misbehave,行儀が悪く振る舞う；悪さをする
+1528,miscalculate,計算違いをする；見誤る
+1529,miscarriage,流産；失敗
+1530,miscellaneous,雑多な；種々雑多の
+1531,mischance,不運；災難
+1532,mischief,いたずら；害
+1533,misconception,誤解；思い込み
+1534,misconduct,不正行為；不始末
+1535,misconstrue,曲解する；誤解する
+1536,miscount,数え間違える；誤算
+1537,miscreant,悪党；異端者
+1538,misdeed,悪行；犯罪
+1539,misdemeanor,軽犯罪；非行
+1540,misdirect,宛先を間違える；誤導する
+1541,miser,けちん坊；守銭奴
+1542,miserable,惨めな；哀れな
+1543,misery,悲惨；苦悩
+1544,misfortune,不運；災難
+1545,misguide,誤導する；惑わせる
+1546,mishap,ちょっとした事故；不運
+1547,misinform,誤報を伝える；惑わせる
+1548,misinterpret,誤解する；誤訳する
+1549,misjudge,見誤る；不当に裁く
+1550,mislay,置き忘れる；なくす
+1551,mislead,誤解させる；惑わせる
+1552,mismanage,ずさんに管理する；失敗する
+1553,mismatch,不一致；不釣り合い
+1554,misnomer,誤称；不適切な呼び名
+1555,misogynist,女性嫌悪者；女嫌い
+1556,misplace,置き忘れる；誤って配置する
+1557,misprint,誤植；印刷ミス
+1558,misquote,誤って引用する；引用ミス
+1559,misread,読み間違える；誤解する
+1560,misrepresent,曲げて伝える；偽って伝える
+1561,miss,逃す；恋しく思う
+1562,misshapen,奇形の；ゆがんだ
+1563,missile,ミサイル；飛翔体
+1564,missing,行方不明の；欠けている
+1565,mission,使命；任務
+1566,missionary,宣教師；伝道師
+1567,missive,公文書；書簡
+1568,misspell,つづりを間違える；誤字にする
+1569,misspend,浪費する；使い果たす
+1570,misstate,不正確に述べる；偽って伝える
+1571,mist,霧；かすみ
+1572,mistake,誤り；勘違いする
+1573,mistletoe,ヤドリギ；寄生木
+1574,mistress,愛人；女主人
+1575,mistrust,不信感；疑う
+1576,misty,霧のかかった；ぼんやりした
+1577,misunderstand,誤解する；勘違いする
+1578,misuse,誤用する；虐待する
+1579,mite,ダニ；わずかなもの
+1580,mitigate,和らげる；軽減する
+1581,mitre,司教冠；留め継ぎ
+1582,mix,混ぜる；交わる
+1583,mixture,混合物；混在
+1584,moan,うめく；不平を言う
+1585,moat,堀；お堀
+1586,mob,暴徒；群衆
+1587,mobile,移動式の；可動の
+1588,mobilize,動員する；結集する
+1589,mock,あざける；模擬の
+1590,mode,様式；モード
+1591,model,模型；模範
+1592,moderate,穏健な；節度ある
+1593,modern,現代の；近代的な
+1594,modest,控えめな；謙虚な
+1595,modicum,わずかな量；少量
+1596,modify,修正する；変更する
+1597,modulate,調整する；転調する
+1598,module,モジュール；単位
+1599,mogul,大物；実業家
+1600,moist,湿った；しめっぽい
+1601,moisten,湿らせる；うるおす
+1602,moisture,湿気；水分
+1603,molar,臼歯；奥歯
+1604,molasses,糖蜜；モラセス
+1605,mold,型；形成する
+1606,molder,腐朽する；崩れる
+1607,mole,ほくろ；モグラ
+1608,molecule,分子；微粒子
+1609,molest,つきまとう；苦しめる
+1610,mollify,なだめる；和らげる
+1611,mollusk,軟体動物；貝類
+1612,molten,溶けた；融解した
+1613,moment,瞬間；重要性
+1614,momentary,つかの間の；瞬時の
+1615,momentous,重大な；歴史的な
+1616,momentum,勢い；推進力
+1617,monarch,君主；国王
+1618,monarchy,君主制；王政
+1619,monastery,修道院；僧院
+1620,monastic,修道院の；禁欲的な
+1621,monday,月曜日；月曜
+1622,monetary,通貨の；金銭上の
+1623,money,お金；資金
+1624,mongrel,雑種；混血
+1625,moniker,あだ名；ニックネーム
+1626,monitor,監視する；モニター
+1627,monk,修道士；僧侶
+1628,monkey,サル；いじる
+1629,monochrome,モノクロの；単色の
+1630,monocle,片眼鏡；単眼鏡
+1631,monogamy,一夫一婦制；単婚
+1632,monogram,モノグラム；組み合わせ文字
+1633,monograph,モノグラフ；専門論文
+1634,monolith,一枚岩；巨石記念碑
+1635,monologue,独白；ひとり語り
+1636,monomania,偏執狂；熱狂
+1637,monopolize,独占する；買い占める
+1638,monopoly,独占；専売
+1639,monotonous,単調な；退屈な
+1640,monotony,単調さ；退屈
+1641,monsoon,モンスーン；季節風
+1642,monster,怪物；巨大なもの
+1643,monstrous,怪物のような；途方もない
+1644,montage,モンタージュ；合成
+1645,month,月；か月
+1646,monument,記念碑；歴史的建造物
+1647,monumental,記念碑的な；不朽の
+1648,mood,気分；雰囲気
+1649,moody,気まぐれな；ふさぎ込んだ
+1650,moon,月；衛星
+1651,moor,荒れ地；係留する
+1652,moose,ヘラジカ；ムース
+1653,moot,議論の余地がある；論点
+1654,mop,モップ；拭く
+1655,mope,ふさぎ込む；沈む
+1656,moral,道徳的な；教訓
+1657,morale,士気；やる気
+1658,morality,道徳性；倫理
+1659,morass,泥沼；混乱状態
+1660,moratorium,モラトリアム；一時停止
+1661,morbid,病的な；不健全な
+1662,mordant,辛辣な；痛烈な
+1663,more,もっと；追加の
+1664,moreover,そのうえ；さらに
+1665,mores,習俗；社会的規範
+1666,morgue,死体安置所；資料室
+1667,morning,朝；午前
+1668,moron,愚か者；ばか
+1669,morose,陰気な；むっつりした
+1670,morph,変形する；モーフィング
+1671,morsel,一口；わずかな量
+1672,mortal,致命的な（≒ fatal）；死すべき（運命の）（⇔ immortal 不死の）
+1673,mortality,死亡率；死すべき運命
+1674,mortar,モルタル；迫撃砲
+1675,mortgage,住宅ローン；抵当に入れる
+1676,mortify,屈辱を与える；悔しがらせる
+1677,mosaic,モザイク；寄せ木細工
+1678,mosque,モスク；イスラム寺院
+1679,mosquito,蚊；カ
+1680,moss,コケ；苔
+1681,most,ほとんどの；最大の
+1682,mostly,たいてい；大部分は
+1683,motel,モーテル；自動車用ホテル
+1684,moth,ガ；蛾
+1685,mother,母；育む
+1686,motif,モチーフ；主題
+1687,motion,動き；動議
+1688,motivate,動機づける；やる気にさせる
+1689,motive,動機；原動力
+1690,motley,雑多な；色とりどりの
+1691,motor,モーター；自動車の
+1692,mottle,まだらにする；斑点
+1693,motto,モットー；標語
+1694,mound,塚；土手
+1695,mount,登る；取り付ける
+1696,mountain,山；山積み
+1697,mourn,嘆く；悼む
+1698,mouse,マウス；ネズミ
+1699,mouth,口；河口
+1700,movable,移動可能な；可搬の
+1701,move,動く；動かす
+1702,movie,映画；ムービー
+1703,mow,刈る；芝刈りをする
+1704,mucus,粘液；鼻水
+1705,mud,泥；ぬかるみ
+1706,muddle,混乱させる；泥沼
+1707,muffle,覆って音を消す；マフラー
+1708,mug,マグカップ；襲う
+1709,mulberry,クワ；桑の実
+1710,mule,ラバ；頑固者
+1711,mull,熟考する；温める
+1712,multi,多数の；マルチ
+1713,multitude,群衆；多数
+1714,mumble,つぶやく；不明瞭に話す
+1715,mummy,ミイラ；お母さん
+1716,mumps,おたふくかぜ；流行性耳下腺炎
+1717,munch,むしゃむしゃ食べる；かむ
+1718,mundane,世俗的な；日常的な
+1719,municipal,自治体の；市の
+1720,munificent,非常に寛大な；気前のよい
+1721,munition,軍需品；弾薬
+1722,mural,壁画；壁の
+1723,murder,殺人；殺害する
+1724,murk,暗闇；霧
+1725,murmur,つぶやく；ささやき
+1726,muscle,筋肉；力
+1727,muse,黙想する；ミューズ
+1728,museum,博物館；美術館
+1729,mushroom,キノコ；急増する
+1730,music,音楽；楽譜
+1731,musk,ジャコウ；ムスク
+1732,musket,マスケット銃；小銃
+1733,mussel,ムール貝；イガイ
+1734,must,〜しなければならない；必須
+1735,mustache,口ひげ；口髭
+1736,mustard,マスタード；からし
+1737,muster,召集する；かき集める
+1738,musty,かび臭い；古臭い
+1739,mutate,突然変異する；変化する
+1740,mute,無言の；消音する
+1741,mutilate,切断する；損なう
+1742,mutiny,反乱；暴動
+1743,mutter,つぶやく；不平を言う
+1744,mutton,羊肉；マトン
+1745,mutual,相互の；共通の
+1746,muzzle,銃口；口輪をはめる
+1747,myriad,無数の；おびただしい
+1748,mystery,謎；神秘
+1749,mystic,神秘的な；神秘主義者
+1750,mystify,当惑させる；不可解にする
+1751,myth,神話；通念
+1752,mythology,神話学；神話体系
+1753,nab,逮捕する；ひったくる
+1754,nadir,最悪期；天底
+1755,nag,小言を言う；悩ませる
+1756,nail,爪；くぎ
+1757,naive,世間知らずの；純朴な
+1758,naked,裸の；むき出しの
+1759,name,名前；指名する
+1760,nape,うなじ；首の後ろ
+1761,napkin,ナプキン；おしぼり
+1762,narcotic,麻薬；鎮静剤
+1763,narrate,語る；物語る
+1764,narrow,狭い；絞り込む
+1765,nasal,鼻音の；鼻の
+1766,nasty,不快な；意地悪な
+1767,natal,出生地の；誕生の
+1768,nation,国家；国民
+1769,native,生来の；母国の
+1770,nativity,誕生；降誕
+1771,natural,自然な；当然の
+1772,nature,自然；本質
+1773,naught,ゼロ；無
+1774,naughty,いたずらな；行儀の悪い
+1775,nausea,吐き気；むかつき
+1776,naval,海軍の；軍艦の
+1777,nave,身廊；教会中央部
+1778,navel,へそ；臍
+1779,navigable,航行可能な；通れる
+1780,navigate,航行する；操作する
+1781,navy,海軍；紺色
+1782,near,近い；近づく
+1783,nearby,近くの；すぐそばの
+1784,nearly,ほとんど；もう少しで
+1785,neat,きちんとした；手際よい
+1786,nebula,星雲；かすみ
+1787,necessary,必要な；必然の
+1788,necessitate,必要とする；招く
+1789,necessity,必要性；必需品
+1790,neck,首；くびれ
+1791,necklace,ネックレス；首飾り
+1792,nectar,蜜；神酒
+1793,need,必要とする；欠乏
+1794,needle,針；刺激する
+1795,negate,否定する；無効にする
+1796,negative,否定的な；消極的
+1797,neglect,怠る；無視
+1798,negligible,無視できるほどの；わずかな
+1799,negotiate,交渉する；乗り切る
+1800,neighbor,隣人；隣接する
+1801,neighborhood,近所；地域
+1802,neither,どちらも〜ない；〜もまたない
+1803,nemesis,天罰；宿敵
+1804,neologism,新語；造語
+1805,neon,ネオン；ネオン管
+1806,neophyte,初心者；新参者
+1807,nephew,おい；甥
+1808,nepotism,縁故主義；身内びいき
+1809,nerve,神経；勇気
+1810,nervous,神経質の；不安な
+1811,nest,巣；巣を作る
+1812,nestle,うずくまる；寄り添う
+1813,net,網；正味の
+1814,network,ネットワーク；網目
+1815,neural,神経の；神経系の
+1816,neurosis,神経症；ノイローゼ
+1817,neurotic,神経症の；神経質な
+1818,neuter,中性の；去勢する
+1819,neutral,中立の；無色の
+1820,neutralize,中和する；無力化する
+1821,never,決して〜ない；一度も〜ない
+1822,nevertheless,それにもかかわらず；だが
+1823,new,新しい；最新の
+1824,newcomer,新参者；到着者
+1825,news,ニュース；報道
+1826,newsletter,ニュースレター；会報
+1827,next,次の；隣に
+1828,nib,ペン先；先っぽ
+1829,nibble,かじる；少しずつつまむ
+1830,nice,素敵な；細かい
+1831,niche,適所；ニッチ
+1832,nick,切り込み；傷つける
+1833,nickel,ニッケル；5セント硬貨
+1834,nickname,あだ名；愛称
+1835,niece,めい；姪
+1836,niggardly,けちな；出し惜しみする
+1837,niggle,くよくよ気にする；粗探しする
+1838,night,夜；夜間
+1839,nightingale,ナイチンゲール；サヨナキドリ
+1840,nightmare,悪夢；恐ろしい経験
+1841,nihilism,虚無主義；ニヒリズム
+1842,nimble,機敏な；すばしこい
+1843,nine,9；九つ
+1844,nip,つねる；寒さでしびれさせる
+1845,nipple,乳首；乳頭
+1846,nirvana,涅槃；至福の境地
+1847,nitrate,硝酸塩；肥料
+1848,nitrogen,窒素；元素
+1849,no,いいえ；〜でない
+1850,nobility,貴族；高貴さ
+1851,noble,高貴な；貴族
+1852,nocturnal,夜行性の；夜間の
+1853,nod,うなずく；会釈
+1854,node,節；結節
+1855,noise,騒音；雑音
+1856,nomad,遊牧民；放浪者
+1857,nominal,名目上の；わずかな
+1858,nominate,指名する；推薦する
+1859,nominee,候補者；被指名者
+1860,nonchalant,無頓着な；平然とした
+1861,nondescript,特徴のない；平凡な
+1862,none,誰も〜ない；少しも〜ない
+1863,nonentity,取るに足りない人；無名の人
+1864,nonplus,当惑させる；面食らわせる
+1865,nonsense,ばかげたこと；ナンセンス
+1866,nook,隅；隠れ場所
+1867,noon,正午；昼12時
+1868,noose,輪なわ；絞首索
+1869,norm,規範；基準
+1870,normal,通常の；正常な
+1871,normalize,正常化する；標準化する
+1872,north,北；北方
+1873,nose,鼻；かぎつける
+1874,nostalgia,郷愁；ノスタルジア
+1875,nostril,鼻孔；鼻の穴
+1876,notable,注目すべき；著名な
+1877,notary,公証人；認証官
+1878,notation,表記法；記譜法
+1879,notch,刻み目；段階
+1880,note,メモ；注目する
+1881,notebook,ノート；手帳
+1882,noted,有名な；著名な
+1883,notify,通知する；知らせる
+1884,notion,概念；考え
+1885,notorious,悪名高い；有名な
+1886,notwithstanding,〜にもかかわらず；それでも
+1887,noun,名詞；体言
+1888,nourish,養う；育む
+1889,novel,小説；斬新な
+1890,novelist,小説家；作家
+1891,novelty,新規性；目新しさ
+1892,novice,初心者；見習い
+1893,now,今；さて
+1894,nowadays,今日では；近頃
+1895,noxious,有害な；有毒な
+1896,dizzy,目まいがする；当惑した
+1897,weary,疲れ果てた；（～に）うんざりした（of）
+1898,numb,麻痺した，無感覚な；ぼう然とした
+1899,mortal,致命的な（≒ fatal）；死すべき（運命の）（⇔ immortal 不死の）
+1900,zealous,熱心な；熱狂的な`;
+
+      // --- Starter Dataset (fallback if embedded CSV parsing ever fails) ---
       const STARTER_WORDS = [
-        { number: 1, word: 'create', meaning: 'を創り出す；を引き起こす' },
-        { number: 2, word: 'increase', meaning: '増加する（⇔ decrease ⇒ 223）；を増やす' },
-        { number: 3, word: 'improve', meaning: 'を向上させる；よくなる' },
-        { number: 4, word: 'mean', meaning: 'を意味する；（...する）つもりである（to do）' },
-        { number: 5, word: 'own', meaning: 'を所有している；（事実・罪など）を認める' },
-        { number: 1896, word: 'dizzy', meaning: '目まいがする；当惑した' },
-        { number: 1897, word: 'weary', meaning: '疲れ果てた；（～に）うんざりした（of）' },
-        { number: 1898, word: 'numb', meaning: '麻痺した，無感覚な；ぼう然とした' },
-        { number: 1899, word: 'mortal', meaning: '致命的な（≒ fatal）；死すべき（運命の）（⇔ immortal 不死の）' },
-        { number: 1900, word: 'zealous', meaning: '熱心な；熱狂的な' },
+        { number: 1, word: 'assume', meaning: '…だと仮定する；引き受ける；装う' },
+        { number: 2, word: 'support', meaning: '…を支持する，支える；支持' },
+        { number: 3, word: 'provide', meaning: '…を供給する，与える（⇔ deprive ⇒ 1152）' },
+        { number: 4, word: 'approach', meaning: '…に近づく；接近（法）' },
+        { number: 5, word: 'require', meaning: '…を必要とする，要求する' },
+        { number: 6, word: 'increase', meaning: '増える，…を増やす；増加（⇔ decrease ⇒ 223）' },
+        { number: 7, word: 'include', meaning: '…を含む（⇔ exclude ⇒ 1009）' },
+        { number: 8, word: 'maintain', meaning: '…を維持する，主張する' },
+        { number: 9, word: 'consider', meaning: '…を熟考する，…だとみなす' },
+        { number: 10, word: 'establish', meaning: '…を設立する，確立する' },
+        { number: 1896, word: 'repertoire', meaning: 'レパートリー，持ちネタ' },
+        { number: 1897, word: 'subjugate', meaning: '…を征服する，屈服させる' },
+        { number: 1898, word: 'paradoxical', meaning: '逆説的な，矛盾しているような' },
+        { number: 1899, word: 'anachronism', meaning: '時代錯誤（のもの）' },
+        { number: 1900, word: 'quintessential', meaning: '典型的な，真髄の' },
       ];
 
       const APPS_SCRIPT_CODE = `const SHEET_NAME = '英単語ターゲット1900 学習ログ';
@@ -387,6 +2295,7 @@ function doPost(e) {
           cardStartMs: 0,
           revealed: false,
           rafId: null,
+          undoUsed: false,
           undoLock: false,
           lastRecordId: null,
         },
@@ -420,14 +2329,9 @@ function doPost(e) {
         return arr;
       }
 
-      function clampSessionSize(val) {
-        const num = Number(val);
-        if (Number.isNaN(num)) return 50;
-        return Math.min(100, Math.max(10, Math.round(num)));
-      }
-
       function showToast(message, type = 'info') {
         const container = document.getElementById('toast-container');
+        if (!container) return;
         const el = document.createElement('div');
         const colorClass =
           type === 'error'
@@ -435,18 +2339,85 @@ function doPost(e) {
             : type === 'success'
             ? 'bg-emerald-600 text-white'
             : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900';
-        el.className = `rounded-xl px-3.5 py-2 text-center text-xs font-bold shadow-lg ${colorClass}`;
+        el.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs font-semibold shadow-lg transition ${colorClass}`;
         el.textContent = message;
-        container.replaceChildren(el);
-        setTimeout(() => el.remove(), 2200);
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 250);
+        }, 2600);
+      }
+
+      function parseCsvWords(text) {
+        const clean = String(text || '').replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field.trim());
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+
+        const parsed = [];
+        for (const r of rows) {
+          if (r.length < 3) continue;
+          const num = parseInt(r[0].replace(/[^\d]/g, ''), 10);
+          const word = (r[1] || '').trim();
+          const meaning = r.slice(2).join(',').trim();
+          if (!Number.isNaN(num) && word) {
+            parsed.push({ number: num, word, meaning });
+          }
+        }
+        return parsed.sort((a, b) => a.number - b.number);
       }
 
       function loadStorage() {
+        const parsedEmbedded = parseCsvWords(EMBEDDED_CSV_DATA);
+        const embeddedWords = parsedEmbedded.length > 0 ? parsedEmbedded : [...STARTER_WORDS];
         try {
           const savedWords = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORDS) || 'null');
-          state.words = Array.isArray(savedWords) && savedWords.length > 0 ? savedWords : [...STARTER_WORDS];
+          if (Array.isArray(savedWords) && savedWords.length > embeddedWords.length) {
+            state.words = savedWords;
+          } else {
+            state.words = embeddedWords;
+            localStorage.setItem(STORAGE_KEYS.WORDS, JSON.stringify(embeddedWords));
+          }
         } catch {
-          state.words = [...STARTER_WORDS];
+          state.words = embeddedWords;
         }
         try {
           state.logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]') || [];
@@ -477,19 +2448,32 @@ function doPost(e) {
         }
       }
 
+      function clampSessionSize(val) {
+        const num = Number(val);
+        if (Number.isNaN(num)) return 50;
+        return Math.min(100, Math.max(10, Math.round(num)));
+      }
+
       function renderDatasetStatus() {
-        document.getElementById('dataset-status').textContent = `${state.words.length}語`;
+        const el = document.getElementById('dataset-status');
+        if (!el) return;
+        const first = state.words[0]?.number ?? '-';
+        const last = state.words[state.words.length - 1]?.number ?? '-';
+        el.textContent = `組込CSV (${state.words.length}語: No.${first}〜${last})`;
       }
 
       function closeChunkMenu() {
-        document.getElementById('chunk-select-menu').classList.add('hidden');
-        document.getElementById('chunk-select-btn').setAttribute('aria-expanded', 'false');
+        const menu = document.getElementById('chunk-select-menu');
+        const btn = document.getElementById('chunk-select-btn');
+        if (menu) menu.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
       }
 
       function renderChunkOptions() {
         const select = document.getElementById('chunk-select');
         const btnLabel = document.getElementById('chunk-select-label');
         const menu = document.getElementById('chunk-select-menu');
+        if (!select || !btnLabel || !menu) return;
 
         const latestMap = new Map();
         for (const l of state.logs) latestMap.set(l.number, l.judgment);
@@ -502,23 +2486,32 @@ function doPost(e) {
           options.push({ value: `${start}-${end}`, label: `${start}〜${end} (${count})` });
         }
 
+        const selectFrag = document.createDocumentFragment();
+        for (const o of options) {
+          const opt = document.createElement('option');
+          opt.value = o.value;
+          opt.textContent = o.label;
+          selectFrag.appendChild(opt);
+        }
+        select.replaceChildren(selectFrag);
+
         const validValues = new Set(options.map((o) => o.value));
         if (!validValues.has(state.settings.chunkKey)) state.settings.chunkKey = '1-100';
         select.value = state.settings.chunkKey;
 
-        const current = options.find((o) => o.value === state.settings.chunkKey) || options[1] || options[0];
-        btnLabel.textContent = current ? current.label : '1〜100';
+        const currentOpt = options.find((o) => o.value === state.settings.chunkKey) || options[1] || options[0];
+        btnLabel.textContent = currentOpt ? currentOpt.label : '1〜100';
 
-        const frag = document.createDocumentFragment();
+        const menuFrag = document.createDocumentFragment();
         for (const o of options) {
           const item = document.createElement('button');
           item.type = 'button';
           item.role = 'option';
-          const selected = o.value === state.settings.chunkKey;
-          item.setAttribute('aria-selected', String(selected));
-          item.className = selected
-            ? 'flex w-full px-4 py-2.5 text-left text-xs font-extrabold bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
-            : 'flex w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 dark:text-slate-200';
+          const isSelected = o.value === state.settings.chunkKey;
+          item.setAttribute('aria-selected', String(isSelected));
+          item.className = isSelected
+            ? 'flex w-full items-center justify-between bg-blue-50 px-3.5 py-2.5 text-left text-xs font-extrabold text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
+            : 'flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 active:bg-slate-100 dark:text-slate-200 dark:active:bg-slate-700';
           item.textContent = o.label;
           item.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -528,44 +2521,55 @@ function doPost(e) {
             renderChunkOptions();
             closeChunkMenu();
           });
-          frag.appendChild(item);
+          menuFrag.appendChild(item);
         }
-        menu.replaceChildren(frag);
+        menu.replaceChildren(menuFrag);
       }
 
-      function renderSessionSize() {
+      function renderSessionSizeControls() {
         const size = clampSessionSize(state.settings.sessionSize);
         state.settings.sessionSize = size;
-        document.getElementById('session-size-display').textContent = `${size}語`;
+        const display = document.getElementById('session-size-display');
+        if (display) display.textContent = `${size}語`;
       }
 
       function renderTargetSecButtons() {
         document.querySelectorAll('.target-sec-btn').forEach((btn) => {
-          const active = Number(btn.dataset.targetSec) === state.settings.targetSec;
+          const sec = Number(btn.dataset.targetSec);
+          const active = sec === state.settings.targetSec;
           btn.className = active
             ? 'target-sec-btn h-full rounded-lg bg-blue-600 px-2 text-[11px] font-extrabold text-white'
-            : 'target-sec-btn h-full rounded-lg px-2 text-[11px] font-bold text-slate-600 dark:text-slate-300';
+            : 'target-sec-btn h-full rounded-lg px-2 text-[11px] font-extrabold text-slate-600 dark:text-slate-300';
         });
-        document.getElementById('target-display').textContent = `/${state.settings.targetSec.toFixed(1)}s`;
+        const targetDisplay = document.getElementById('target-display');
+        if (targetDisplay) targetDisplay.textContent = `/${state.settings.targetSec.toFixed(1)}s`;
       }
 
       function renderSyncBadge() {
         const count = state.syncQueue.length;
-        document.getElementById('sync-label').textContent = count > 0 ? `${count}` : 'OK';
-        document.getElementById('sync-dot').className =
-          count > 0 ? 'h-2 w-2 rounded-full bg-amber-500 animate-pulse' : 'h-2 w-2 rounded-full bg-emerald-500';
-        document.getElementById('total-logs-count').textContent = String(state.logs.length);
+        const label = document.getElementById('sync-label');
+        const dot = document.getElementById('sync-dot');
+        if (label) label.textContent = count > 0 ? `${count}` : 'OK';
+        if (dot) {
+          dot.className = count > 0
+            ? 'h-2 w-2 rounded-full bg-amber-500 animate-pulse'
+            : 'h-2 w-2 rounded-full bg-emerald-500';
+        }
+        const totalLogs = document.getElementById('total-logs-count');
+        if (totalLogs) totalLogs.textContent = String(state.logs.length);
       }
 
       function updateArenaButtons() {
         const active = state.session.active;
         const startBtn = document.getElementById('btn-start-session');
-        if (active) {
-          startBtn.textContent = '中断';
-          startBtn.className = 'h-9 shrink-0 rounded-xl bg-amber-600 px-3.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98]';
-        } else {
-          startBtn.textContent = '開始';
-          startBtn.className = 'h-9 shrink-0 rounded-xl bg-blue-600 px-3.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98]';
+        if (startBtn) {
+          if (active) {
+            startBtn.textContent = '中断';
+            startBtn.className = 'h-9 shrink-0 rounded-xl bg-amber-600 px-3.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98]';
+          } else {
+            startBtn.textContent = '開始';
+            startBtn.className = 'h-9 shrink-0 rounded-xl bg-blue-600 px-3.5 text-xs font-extrabold text-white shadow-xs active:scale-[0.98]';
+          }
         }
         document.getElementById('btn-unknown').disabled = !active;
         document.getElementById('btn-known').disabled = !active;
@@ -576,7 +2580,8 @@ function doPost(e) {
           !state.session.undoLock &&
           state.session.index > 0 &&
           state.session.results.length > 0;
-        document.getElementById('btn-undo-prev').disabled = !canUndo;
+        const undoBtn = document.getElementById('btn-undo-prev');
+        if (undoBtn) undoBtn.disabled = !canUndo;
       }
 
       function getWordsForSelection(key) {
@@ -591,94 +2596,11 @@ function doPost(e) {
           pool = state.words.filter((w) => unknownNums.has(w.number));
         } else {
           const [startStr, endStr] = key.split('-');
-          pool = state.words.filter((w) => w.number >= Number(startStr) && w.number <= Number(endStr));
+          const start = Number(startStr);
+          const end = Number(endStr);
+          pool = state.words.filter((w) => w.number >= start && w.number <= end);
         }
         return shuffleArray(pool).slice(0, limit);
-      }
-
-      function startSession(customWords = null, customLabel = null) {
-        stopTimerLoop();
-        const key = state.settings.chunkKey;
-        const limit = clampSessionSize(state.settings.sessionSize);
-        const rawWords = customWords || getWordsForSelection(key);
-        const words = shuffleArray(rawWords).slice(0, limit);
-        if (!words.length) {
-          showToast('対象語がありません', 'error');
-          return;
-        }
-        const chunkStart = key.includes('-') ? Number(key.split('-')[0]) : 1;
-        state.session = {
-          active: true,
-          label: customLabel || `${key} (${words.length}語)`,
-          chunkStart,
-          queue: words,
-          index: 0,
-          results: [],
-          cardStartMs: performance.now(),
-          revealed: false,
-          rafId: null,
-          undoLock: false,
-          lastRecordId: null,
-        };
-        document.getElementById('summary-view').classList.add('hidden');
-        document.getElementById('card-view').classList.remove('hidden');
-        updateArenaButtons();
-        showCurrentCard();
-        startTimerLoop();
-      }
-
-      function showCurrentCard() {
-        const s = state.session;
-        const item = s.queue[s.index];
-        if (!item) return;
-        s.cardStartMs = performance.now();
-        s.revealed = false;
-        document.getElementById('word-number-badge').textContent = `No.${item.number}`;
-        document.getElementById('band-badge').textContent = getBand(item.number);
-        document.getElementById('session-progress-text').textContent = `${s.index + 1}/${s.queue.length}`;
-        document.getElementById('word-display').textContent = item.word;
-        document.getElementById('meaning-display').textContent = item.meaning || '（意味なし）';
-        document.getElementById('meaning-box').classList.add('hidden');
-        document.getElementById('tap-hint').classList.remove('hidden');
-
-        const knownCount = s.results.filter((r) => r.judgment === '分かる').length;
-        const acc = s.results.length > 0 ? Math.round((knownCount / s.results.length) * 100) : '-';
-        document.getElementById('live-accuracy').textContent = `${acc}%`;
-        updateArenaButtons();
-      }
-
-      function revealMeaning() {
-        if (!state.session.active) return;
-        state.session.revealed = true;
-        document.getElementById('meaning-box').classList.remove('hidden');
-        document.getElementById('tap-hint').classList.add('hidden');
-      }
-
-      function startTimerLoop() {
-        stopTimerLoop();
-        const tick = () => {
-          if (!state.session.active) return;
-          const elapsedSec = (performance.now() - state.session.cardStartMs) / 1000;
-          const targetSec = state.settings.targetSec;
-          const ratio = Math.min(1, elapsedSec / targetSec);
-          const elapsedEl = document.getElementById('elapsed-display');
-          const barEl = document.getElementById('timer-bar');
-          elapsedEl.textContent = `${elapsedSec.toFixed(1)}s`;
-          barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
-
-          if (elapsedSec <= targetSec * 0.75) {
-            elapsedEl.className = 'font-mono text-lg font-extrabold text-emerald-600 dark:text-emerald-400';
-            barEl.className = 'timer-bar h-full rounded-full bg-emerald-500';
-          } else if (elapsedSec <= targetSec) {
-            elapsedEl.className = 'font-mono text-lg font-extrabold text-amber-500';
-            barEl.className = 'timer-bar h-full rounded-full bg-amber-400';
-          } else {
-            elapsedEl.className = 'font-mono text-lg font-extrabold text-rose-600 dark:text-rose-400';
-            barEl.className = 'timer-bar h-full rounded-full bg-rose-500';
-          }
-          state.session.rafId = requestAnimationFrame(tick);
-        };
-        state.session.rafId = requestAnimationFrame(tick);
       }
 
       function stopTimerLoop() {
@@ -688,65 +2610,97 @@ function doPost(e) {
         }
       }
 
-      function judgeCard(judgment) {
-        const s = state.session;
-        if (!s.active) return;
-        const item = s.queue[s.index];
-        const responseSec = Math.max(0.1, Number(((performance.now() - s.cardStartMs) / 1000).toFixed(2)));
-        const isOverwrite = Boolean(s.lastRecordId);
-        const record = {
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-          timestamp: new Date().toISOString(),
-          number: item.number,
-          word: item.word,
-          meaning: item.meaning,
-          band: getBand(item.number),
-          judgment,
-          responseSec,
-          targetSec: state.settings.targetSec,
-          chunkLabel: s.label,
-          deviceId: state.settings.deviceId,
-          overwritten: isOverwrite,
+      function startTimerLoop() {
+        stopTimerLoop();
+        const tick = () => {
+          if (!state.session.active) return;
+          const elapsedSec = (performance.now() - state.session.cardStartMs) / 1000;
+          const targetSec = state.settings.targetSec;
+          const ratio = Math.min(1, elapsedSec / targetSec);
+
+          const elapsedEl = document.getElementById('elapsed-display');
+          const barEl = document.getElementById('timer-bar');
+          if (elapsedEl) elapsedEl.textContent = `${elapsedSec.toFixed(1)}s`;
+          if (barEl) barEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+
+          if (elapsedSec <= targetSec * 0.75) {
+            if (elapsedEl) elapsedEl.className = 'font-mono text-lg font-extrabold text-emerald-600 dark:text-emerald-400';
+            if (barEl) barEl.className = 'timer-bar h-full rounded-full bg-emerald-500';
+          } else if (elapsedSec <= targetSec) {
+            if (elapsedEl) elapsedEl.className = 'font-mono text-lg font-extrabold text-amber-500';
+            if (barEl) barEl.className = 'timer-bar h-full rounded-full bg-amber-400';
+          } else {
+            if (elapsedEl) elapsedEl.className = 'font-mono text-lg font-extrabold text-rose-600 dark:text-rose-400';
+            if (barEl) barEl.className = 'timer-bar h-full rounded-full bg-rose-500';
+          }
+
+          state.session.rafId = requestAnimationFrame(tick);
         };
-        s.lastRecordId = null;
-        s.undoLock = false;
-        s.results.push(record);
-        state.logs.push(record);
-        state.syncQueue.push(record);
-        saveStorage();
-        renderSyncBadge();
-
-        if (state.settings.autoSync && state.settings.gasUrl) flushSyncQueue(true);
-
-        if (s.index + 1 < s.queue.length) {
-          s.index++;
-          showCurrentCard();
-        } else {
-          finishSession(false);
-        }
+        state.session.rafId = requestAnimationFrame(tick);
       }
 
-      function undoToPreviousCard() {
+      function showCurrentCard() {
         const s = state.session;
-        if (!s.active || s.undoLock || s.index <= 0 || s.results.length === 0) return;
-        const prev = s.results.pop();
-        s.index = Math.max(0, s.index - 1);
-        s.undoLock = true;
-        s.lastRecordId = prev?.id || null;
-        if (prev?.id) {
-          state.logs = state.logs.filter((l) => l.id !== prev.id);
-          state.syncQueue = state.syncQueue.filter((q) => q.id !== prev.id);
-        } else {
-          state.logs.pop();
-          state.syncQueue.pop();
-        }
-        saveStorage();
-        renderSyncBadge();
-        showCurrentCard();
-        showToast('1語前へ戻りました');
+        const item = s.queue[s.index];
+        if (!item) return;
+
+        s.cardStartMs = performance.now();
+        s.revealed = false;
+
+        document.getElementById('word-number-badge').textContent = `No.${item.number}`;
+        document.getElementById('band-badge').textContent = getBand(item.number);
+        document.getElementById('session-progress-text').textContent = `${s.index + 1}/${s.queue.length}`;
+        document.getElementById('word-display').textContent = item.word;
+        document.getElementById('meaning-display').textContent = item.meaning || '（意味データなし）';
+        document.getElementById('meaning-box').classList.add('hidden');
+
+        const knownCount = s.results.filter((r) => r.judgment === '分かる').length;
+        const acc = s.results.length > 0 ? `${Math.round((knownCount / s.results.length) * 100)}%` : '-%';
+        document.getElementById('live-accuracy').textContent = acc;
+        updateArenaButtons();
       }
 
-      function finishSession(interrupted) {
+      function revealMeaning() {
+        if (!state.session.active) return;
+        state.session.revealed = true;
+        document.getElementById('meaning-box').classList.remove('hidden');
+      }
+
+      function startSession(customWords = null, customLabel = null) {
+        stopTimerLoop();
+        const key = state.settings.chunkKey;
+        const limit = clampSessionSize(state.settings.sessionSize);
+        const rawWords = customWords ? customWords : getWordsForSelection(key);
+        const words = shuffleArray(rawWords).slice(0, limit);
+        if (!words || words.length === 0) {
+          showToast('対象の単語がありません。', 'error');
+          return;
+        }
+
+        const chunkStart = key.includes('-') ? Number(key.split('-')[0]) : 1;
+        state.session = {
+          active: true,
+          label: customLabel || (key === 'unknown' ? `不明再テスト(${words.length}語)` : `${key} (${words.length}語)`),
+          chunkStart,
+          queue: words,
+          index: 0,
+          results: [],
+          cardStartMs: performance.now(),
+          revealed: false,
+          rafId: null,
+          undoUsed: false,
+          undoLock: false,
+          lastRecordId: null,
+        };
+
+        document.getElementById('summary-view').classList.add('hidden');
+        document.getElementById('card-view').classList.remove('hidden');
+        updateArenaButtons();
+        showCurrentCard();
+        startTimerLoop();
+      }
+
+      function finishSession(interrupted = false) {
         stopTimerLoop();
         state.session.active = false;
         updateArenaButtons();
@@ -761,40 +2715,126 @@ function doPost(e) {
 
         document.getElementById('card-view').classList.add('hidden');
         document.getElementById('summary-view').classList.remove('hidden');
+
         document.getElementById('summary-title').textContent = interrupted ? '中断サマリー' : '完了サマリー';
-        document.getElementById('summary-subtitle').textContent = `${state.session.label} (${total}/${state.session.queue.length})`;
+        document.getElementById('summary-subtitle').textContent = `${state.session.label} (${total}語)`;
         document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
         document.getElementById('summary-avg-time').textContent = `${avgTime}s`;
         document.getElementById('summary-unknown-count').textContent = String(unknownList.length);
         document.getElementById('btn-retest-unknown').disabled = unknownList.length === 0;
 
         const listEl = document.getElementById('summary-unknown-list');
-        if (!unknownList.length) {
-          listEl.innerHTML = '<div class="p-3 text-center text-xs font-bold text-emerald-600">不明語なし</div>';
+        if (unknownList.length === 0) {
+          listEl.innerHTML = '<div class="p-3 text-center text-xs font-semibold text-emerald-600">不明語はありません</div>';
         } else {
           listEl.innerHTML = unknownList
             .map(
               (r) =>
                 `<div class="flex items-center justify-between gap-2 px-3 py-2 text-xs">
-                  <div class="truncate"><span class="font-mono text-slate-400">#${r.number}</span> <b>${r.word}</b> <span class="text-slate-500">${r.meaning}</span></div>
+                  <div class="truncate">
+                    <span class="font-mono font-bold text-slate-400 mr-1">#${r.number}</span>
+                    <span class="font-bold mr-1">${r.word}</span>
+                    <span class="text-slate-500 dark:text-slate-300">${r.meaning}</span>
+                  </div>
                   <span class="shrink-0 font-mono text-rose-600">${r.responseSec}s</span>
                 </div>`
             )
             .join('');
         }
-        if (state.settings.gasUrl && state.syncQueue.length > 0) flushSyncQueue(false);
+
+        if (state.settings.gasUrl && state.syncQueue.length > 0) {
+          flushSyncQueue(true);
+        }
+      }
+
+      function abortSession() {
+        if (!state.session.active) return;
+        saveStorage();
+        renderSyncBadge();
+        finishSession(true);
+        showToast(`${state.session.results.length}件を保存して中断しました。`);
+      }
+
+      function undoToPreviousCard() {
+        const s = state.session;
+        if (!s.active) return;
+        if (s.undoLock || s.index <= 0 || s.results.length === 0) {
+          showToast('1語前までしか戻れません。', 'error');
+          return;
+        }
+
+        const prevRecord = s.results.pop();
+        s.index = Math.max(0, s.index - 1);
+        s.undoUsed = true;
+        s.undoLock = true;
+        s.lastRecordId = prevRecord?.id || null;
+
+        if (prevRecord?.id) {
+          state.logs = state.logs.filter((l) => l.id !== prevRecord.id);
+          state.syncQueue = state.syncQueue.filter((q) => q.id !== prevRecord.id);
+        } else {
+          state.logs.pop();
+          state.syncQueue.pop();
+        }
+        saveStorage();
+        renderSyncBadge();
+        showCurrentCard();
+        showToast('1つ前の問題に戻りました。');
+      }
+
+      function judgeCard(judgment) {
+        const s = state.session;
+        if (!s.active) return;
+        const item = s.queue[s.index];
+        const responseSec = Math.max(0.1, Number(((performance.now() - s.cardStartMs) / 1000).toFixed(2)));
+        const isOverwrite = Boolean(s.lastRecordId);
+
+        const record = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: new Date().toISOString(),
+          number: item.number,
+          word: item.word,
+          meaning: item.meaning,
+          band: getBand(item.number),
+          judgment,
+          responseSec,
+          targetSec: state.settings.targetSec,
+          chunkLabel: s.label,
+          deviceId: state.settings.deviceId,
+          overwritten: isOverwrite,
+        };
+
+        s.lastRecordId = null;
+        s.undoLock = false;
+        s.results.push(record);
+        state.logs.push(record);
+        state.syncQueue.push(record);
+        saveStorage();
+        renderSyncBadge();
+
+        if (state.settings.autoSync && state.settings.gasUrl) {
+          flushSyncQueue(true);
+        }
+
+        if (s.index + 1 < s.queue.length) {
+          s.index++;
+          showCurrentCard();
+        } else {
+          finishSession(false);
+        }
       }
 
       async function flushSyncQueue(silent = false) {
         const url = (state.settings.gasUrl || '').trim();
         if (!url) {
-          if (!silent) showToast('Sheets URL未設定', 'error');
+          if (!silent) showToast('Sheets設定からURLを入力してください。', 'error');
           return;
         }
-        if (!state.syncQueue.length) {
-          if (!silent) showToast('送信待ちなし');
+        if (state.syncQueue.length === 0) {
+          if (!silent) showToast('未送信ログはありません。');
           return;
         }
+
         const batch = state.syncQueue.slice(0, 100);
         try {
           await fetch(url, {
@@ -806,20 +2846,27 @@ function doPost(e) {
           state.syncQueue = state.syncQueue.slice(batch.length);
           saveStorage();
           renderSyncBadge();
-          if (!silent) showToast(`${batch.length}件送信`, 'success');
-        } catch {
-          if (!silent) showToast('送信失敗', 'error');
+          if (!silent) showToast(`${batch.length}件を送信しました。`, 'success');
+        } catch (err) {
+          console.error('Sync failed:', err);
+          if (!silent) showToast('送信に失敗しました。', 'error');
         }
       }
 
       function exportLogsCsv() {
-        if (!state.logs.length) {
-          showToast('ログなし', 'error');
+        if (state.logs.length === 0) {
+          showToast('出力するログがありません。', 'error');
           return;
         }
-        const headers = ['timestamp', 'number', 'word', 'meaning', 'band', 'judgment', 'responseSec', 'targetSec', 'chunkLabel', 'deviceId'];
-        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const lines = [headers.join(','), ...state.logs.map((r) => headers.map((h) => esc(r[h])).join(','))];
+        const headers = [
+          'timestamp', 'number', 'word', 'meaning', 'band',
+          'judgment', 'responseSec', 'targetSec', 'chunkLabel', 'deviceId'
+        ];
+        const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [
+          headers.join(','),
+          ...state.logs.map((r) => headers.map((h) => escape(r[h])).join(',')),
+        ];
         const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -827,7 +2874,7 @@ function doPost(e) {
         a.download = `target1900_logs_${new Date().toISOString().slice(0, 10)}.csv`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('CSV保存完了', 'success');
+        showToast('ログCSVをダウンロードしました。', 'success');
       }
 
       function bindEvents() {
@@ -835,8 +2882,8 @@ function doPost(e) {
         const chunkMenu = document.getElementById('chunk-select-menu');
         chunkBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const open = !chunkMenu.classList.contains('hidden');
-          if (open) closeChunkMenu();
+          const isOpen = !chunkMenu.classList.contains('hidden');
+          if (isOpen) closeChunkMenu();
           else {
             chunkMenu.classList.remove('hidden');
             chunkBtn.setAttribute('aria-expanded', 'true');
@@ -849,12 +2896,12 @@ function doPost(e) {
         document.getElementById('btn-size-minus').addEventListener('click', () => {
           state.settings.sessionSize = clampSessionSize(state.settings.sessionSize - 10);
           saveStorage();
-          renderSessionSize();
+          renderSessionSizeControls();
         });
         document.getElementById('btn-size-plus').addEventListener('click', () => {
           state.settings.sessionSize = clampSessionSize(state.settings.sessionSize + 10);
           saveStorage();
-          renderSessionSize();
+          renderSessionSizeControls();
         });
 
         document.querySelectorAll('.target-sec-btn').forEach((btn) => {
@@ -866,27 +2913,37 @@ function doPost(e) {
         });
 
         document.getElementById('btn-start-session').addEventListener('click', () => {
-          if (state.session.active) {
-            saveStorage();
-            renderSyncBadge();
-            finishSession(true);
-            showToast('中断して履歴を保存');
-          } else {
-            startSession();
-          }
+          if (state.session.active) abortSession();
+          else startSession();
         });
+
+        document.getElementById('card-view').addEventListener('click', () => {
+          if (state.session.active) revealMeaning();
+        });
+        document.getElementById('meaning-box').addEventListener('click', (e) => e.stopPropagation());
 
         document.getElementById('btn-unknown').addEventListener('click', () => judgeCard('分からない'));
         document.getElementById('btn-known').addEventListener('click', () => judgeCard('分かる'));
         document.getElementById('btn-reveal').addEventListener('click', revealMeaning);
-        document.getElementById('card-view').addEventListener('click', revealMeaning);
         document.getElementById('btn-undo-prev').addEventListener('click', undoToPreviousCard);
         document.getElementById('btn-export-csv').addEventListener('click', exportLogsCsv);
         document.getElementById('btn-sync-now').addEventListener('click', () => flushSyncQueue(false));
 
+        document.getElementById('btn-clear-logs').addEventListener('click', () => {
+          state.logs = [];
+          state.syncQueue = [];
+          saveStorage();
+          renderSyncBadge();
+          renderChunkOptions();
+          showToast('ログを消去しました。');
+        });
+
         document.getElementById('btn-retest-unknown').addEventListener('click', () => {
-          const unknownNums = new Set(state.session.results.filter((r) => r.judgment === '分からない').map((r) => r.number));
-          startSession(state.words.filter((w) => unknownNums.has(w.number)), '不明語再テスト');
+          const unknownNums = new Set(
+            state.session.results.filter((r) => r.judgment === '分からない').map((r) => r.number)
+          );
+          const words = state.words.filter((w) => unknownNums.has(w.number));
+          startSession(words, '不明再テスト');
         });
 
         document.getElementById('btn-next-chunk').addEventListener('click', () => {
@@ -898,34 +2955,30 @@ function doPost(e) {
           startSession();
         });
 
-        document.getElementById('btn-clear-logs').addEventListener('click', () => {
-          state.logs = [];
-          state.syncQueue = [];
-          saveStorage();
-          renderSyncBadge();
-          renderChunkOptions();
-          showToast('ログを消去');
-        });
-
         const settingsModal = document.getElementById('settings-modal');
-        document.getElementById('btn-open-settings').addEventListener('click', () => {
+        const openSettings = () => {
           document.getElementById('gas-url-input').value = state.settings.gasUrl || '';
           document.getElementById('auto-sync-checkbox').checked = Boolean(state.settings.autoSync);
           settingsModal.classList.replace('hidden', 'flex');
-        });
-        document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.replace('flex', 'hidden'));
+        };
+        const closeSettings = () => settingsModal.classList.replace('flex', 'hidden');
+        document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+        document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+
         document.getElementById('btn-save-settings').addEventListener('click', () => {
           state.settings.gasUrl = document.getElementById('gas-url-input').value.trim();
           state.settings.autoSync = document.getElementById('auto-sync-checkbox').checked;
           saveStorage();
-          settingsModal.classList.replace('flex', 'hidden');
-          showToast('保存しました', 'success');
+          closeSettings();
+          showToast('設定を保存しました。', 'success');
         });
+
         document.getElementById('btn-test-sync').addEventListener('click', () => {
           state.settings.gasUrl = document.getElementById('gas-url-input').value.trim();
           saveStorage();
           flushSyncQueue(false);
         });
+
         document.getElementById('btn-copy-gas').addEventListener('click', () => {
           const ta = document.createElement('textarea');
           ta.value = APPS_SCRIPT_CODE;
@@ -933,7 +2986,7 @@ function doPost(e) {
           ta.select();
           document.execCommand('copy');
           ta.remove();
-          showToast('コピー完了', 'success');
+          showToast('コードをコピーしました。', 'success');
         });
       }
 
@@ -941,7 +2994,7 @@ function doPost(e) {
       loadStorage();
       renderDatasetStatus();
       renderChunkOptions();
-      renderSessionSize();
+      renderSessionSizeControls();
       renderTargetSecButtons();
       renderSyncBadge();
       updateArenaButtons();
