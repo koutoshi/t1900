@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>ターゲット1900 5択クイズ（反射タイマー版 v5）</title>
+<title>ターゲット1900 5択クイズ（反射タイマー版 v6）</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -16,6 +16,7 @@
     --accent-2: #22c55e;
     --danger: #ef4444;
     --warn: #f59e0b;
+    --purple: #a78bfa;
     --border: rgba(148,163,184,0.18);
     --radius: 16px;
   }
@@ -37,7 +38,7 @@
   }
   .brand { font-weight: 800; font-size: 15px; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
   .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.16); color: var(--accent); font-weight: 700; }
-  .nav-tabs { display: flex; gap: 6px; }
+  .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
   .tab-btn {
     border: 1px solid var(--border); background: var(--card); color: var(--muted);
     padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -50,6 +51,10 @@
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 480px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
   label.lbl { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
   select, input[type="text"], input[type="url"], textarea {
     width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
@@ -69,15 +74,17 @@
     font-size: 15px; font-weight: 800; cursor: pointer; transition: transform .06s ease, opacity .15s;
   }
   .btn:active { transform: scale(.99); }
-  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
   .btn-primary { background: var(--accent); color: #052033; }
   .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
   .btn-success { background: var(--accent-2); color: #052310; }
   .btn-warn { background: rgba(245,158,11,.16); color: #fde68a; border: 1px solid rgba(245,158,11,.45); }
-  .btn-sm { padding: 9px 12px; font-size: 12.5px; width: auto; border-radius: 10px; }
+  .btn-sm { padding: 8px 11px; font-size: 12px; width: auto; border-radius: 10px; }
+  .btn-xs { padding: 4px 8px; font-size: 11px; width: auto; border-radius: 7px; }
 
   .stats-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
   .pill { background: var(--bg); border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px; font-weight: 700; color: var(--text); }
+  .pill.warn { border-color: rgba(245,158,11,.5); color: #fde68a; }
 
   .timer-wrap { margin-bottom: 12px; }
   .timer-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 5px; gap: 8px; }
@@ -90,14 +97,34 @@
   .timer-fill { height: 100%; width: 100%; background: var(--accent); transition: background-color .2s ease; will-change: width; }
   .timer-fill.warn { background: var(--warn); }
   .timer-fill.danger { background: var(--danger); }
+  .timer-fill.delay { background: var(--purple); }
 
-  .start-box { text-align: center; padding: 24px 10px; }
-  .start-title { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
-  .start-desc { color: var(--muted); font-size: 13.5px; line-height: 1.65; margin-bottom: 18px; }
+  .start-box { text-align: center; padding: 18px 8px; }
+  .start-title { font-size: 21px; font-weight: 900; margin-bottom: 8px; }
+  .start-desc { color: var(--muted); font-size: 13px; line-height: 1.65; margin-bottom: 14px; }
+  .due-banner {
+    background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.42);
+    border-radius: 12px; padding: 11px 12px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; text-align: left;
+  }
+  .due-banner-text { font-size: 12.5px; color: #fde68a; font-weight: 700; line-height: 1.45; }
 
-  .q-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
   .q-word { font-size: 34px; font-weight: 900; letter-spacing: -.01em; margin: 4px 0 4px; word-break: break-word; }
+  .q-word.listening {
+    font-size: 18px; padding: 16px 14px; border-radius: 12px;
+    background: rgba(56,189,248,.1); border: 1.5px dashed rgba(56,189,248,.5);
+    color: var(--accent); text-align: center; cursor: pointer; margin: 8px 0;
+  }
   .q-hint { font-size: 12px; color: var(--muted); }
+
+  .delay-box {
+    margin-top: 12px; padding: 24px 16px; border-radius: 14px;
+    background: rgba(167,139,250,.1); border: 1.5px dashed rgba(167,139,250,.5);
+    text-align: center; cursor: pointer;
+  }
+  .delay-title { font-size: 15px; font-weight: 800; color: #ddd6fe; margin-bottom: 6px; }
+  .delay-sub { font-size: 12px; color: var(--muted); }
 
   .choices { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
   .choice-btn {
@@ -121,18 +148,76 @@
     background: var(--bg); border: 1px solid var(--border); font-size: 13.5px; line-height: 1.6;
   }
   .feedback.ok { border-color: rgba(34,197,94,.5); }
+  .feedback.slow-ok { border-color: rgba(245,158,11,.6); }
   .feedback.ng { border-color: rgba(239,68,68,.5); }
   .feedback.timeout { border-color: rgba(245,158,11,.6); }
-  .ref-list { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); }
+
+  .rel-box {
+    margin-top: 9px; padding: 9px 11px; border-radius: 10px;
+    background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.25);
+    font-size: 12.5px;
+  }
+  .rel-title { font-weight: 800; color: var(--accent); margin-bottom: 5px; font-size: 11.5px; }
+  .rel-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px dashed rgba(148,163,184,.18); }
+  .rel-item:first-of-type { border-top: none; }
+  .rel-tag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: rgba(167,139,250,.2); color: #ddd6fe; margin-right: 5px; }
+
+  .ref-list { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); }
+  .ref-item { padding: 3px 0; }
+  .ref-item strong { color: var(--text); }
+
+  .autonext-bar {
+    margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12px; color: var(--accent-2); background: rgba(34,197,94,.1);
+    border: 1px solid rgba(34,197,94,.3); border-radius: 9px; padding: 6px 10px;
+  }
 
   .summary-box { padding: 8px 2px; }
   .summary-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
-  .kpi-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
-  .kpi-val { font-size: 22px; font-weight: 900; color: var(--accent); }
-  .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .kpi-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 8px; text-align: center; }
+  .kpi-val { font-size: 20px; font-weight: 900; color: var(--accent); }
+  .kpi-val.green { color: var(--accent-2); }
+  .kpi-val.warn { color: var(--warn); }
+  .kpi-val.muted { color: var(--muted); }
+  .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
   .miss-list { max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); padding: 8px 12px; margin-bottom: 14px; }
   .miss-item { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
   .miss-item:last-child { border-bottom: none; }
+
+  /* Dashboard */
+  .stacked-bar {
+    display: flex; height: 14px; width: 100%; border-radius: 999px; overflow: hidden;
+    background: var(--bg); border: 1px solid var(--border); margin: 10px 0 6px;
+  }
+  .sb-mastered { background: var(--accent-2); }
+  .sb-learning { background: var(--accent); }
+  .sb-due { background: var(--warn); }
+  .sb-unseen { background: rgba(148,163,184,.2); }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+  .sec-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; margin-top: 8px; }
+  .sec-tile {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+    padding: 9px 10px; cursor: pointer; text-align: left; color: var(--text);
+    transition: border-color .15s ease;
+  }
+  .sec-tile:hover { border-color: var(--accent); }
+  .sec-tile-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; }
+  .sec-tile-sub { font-size: 10.5px; color: var(--muted); margin: 3px 0 6px; }
+  .sec-mini-bar { display: flex; height: 5px; border-radius: 999px; overflow: hidden; background: rgba(148,163,184,.16); }
+
+  .weak-list { max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); padding: 4px 10px; margin-top: 8px; }
+  .weak-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .weak-row:last-child { border-bottom: none; }
+  .weak-meta { font-size: 11px; color: var(--muted); white-space: nowrap; text-align: right; }
+
+  .toggle-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
 
   .sync-status { font-size: 12px; margin-top: 8px; color: var(--muted); line-height: 1.5; }
   .sync-status.ok { color: var(--accent-2); }
@@ -146,11 +231,12 @@
 <body>
 <div class="app">
   <header>
-    <div class="brand">TARGET 1900 <span class="badge">5択・反射タイマー v5</span></div>
+    <div class="brand">TARGET 1900 <span class="badge">5択・反射タイマー v6</span></div>
     <div class="nav-tabs">
       <button class="tab-btn active" data-tab="quiz">出題</button>
-      <button class="tab-btn" data-tab="setup">範囲/タイマー</button>
-      <button class="tab-btn" data-tab="gsheet">Sheets連携</button>
+      <button class="tab-btn" data-tab="dash">進捗</button>
+      <button class="tab-btn" data-tab="setup">設定</button>
+      <button class="tab-btn" data-tab="gsheet">Sheets</button>
     </div>
   </header>
 
@@ -158,10 +244,10 @@
   <section id="tab-quiz">
     <div class="card">
       <div class="stats-row">
-        <span class="pill" id="pill-mode">全Band / 全Sec</span>
+        <span class="pill" id="pill-mode">全範囲</span>
         <span class="pill" id="pill-score">正答 0/0</span>
         <span class="pill" id="pill-streak">連続 0</span>
-        <span class="pill" id="pill-queue">復習待ち 0</span>
+        <span class="pill" id="pill-queue">復習対象 0</span>
       </div>
 
       <!-- START SCREEN -->
@@ -171,6 +257,10 @@
           制限時間：8.0秒（時間切れ＝未定着・復習キューへ）<br>
           選択肢：日本語4つ＋「この中にない」（約1/3）
         </div>
+        <div id="due-banner" class="due-banner hidden">
+          <div class="due-banner-text" id="due-banner-text">今日の復習対象：0語</div>
+          <button class="btn btn-warn btn-sm" id="btn-start-due">今日の復習を開始</button>
+        </div>
         <button class="btn btn-primary" id="btn-start">スタート</button>
       </div>
 
@@ -178,10 +268,10 @@
       <div id="quiz-area" class="hidden">
         <div class="timer-wrap">
           <div class="timer-top">
-            <span>制限時間（未定着判定・非表示タブで自動停止）</span>
+            <span id="timer-label">制限時間（未定着判定・非表示タブで自動停止）</span>
             <div class="timer-controls">
               <button class="btn btn-secondary btn-sm" id="btn-pause" style="padding:4px 9px;font-size:11.5px;">一時停止</button>
-              <span class="timer-num" id="timer-num">4.0s</span>
+              <span class="timer-num" id="timer-num">8.0s</span>
             </div>
           </div>
           <div class="timer-bar">
@@ -194,17 +284,29 @@
           <span id="q-tag">Band 1 · Sec 1</span>
         </div>
         <div class="q-word" id="q-word">create</div>
-        <div class="q-hint">日本語4つ＋「この中にない」。反射でタップしてください。</div>
+        <div class="q-hint" id="q-hint">日本語4つ＋「この中にない」。反射でタップしてください。</div>
+
+        <!-- DELAY PLACEHOLDER -->
+        <div id="delay-box" class="delay-box hidden">
+          <div class="delay-title" id="delay-title">頭の中で意味を思い浮かべてください…</div>
+          <div class="delay-sub">タップ または Space で今すぐ選択肢を表示</div>
+        </div>
+
         <div class="choices" id="choices"></div>
 
         <div class="sub-actions">
           <button class="btn btn-warn btn-sm" id="btn-dont-know">覚えていない</button>
           <button class="btn btn-secondary btn-sm" id="btn-speak">発音</button>
+          <button class="btn btn-secondary btn-sm hidden" id="btn-reveal-word">スペルを見る</button>
           <button class="btn btn-secondary btn-sm" id="btn-mark-review">復習に追加</button>
         </div>
-        <div class="kbd-hint" id="speech-status">キー操作: A〜E / 1〜5 で回答、Space・Enter で次へ、S で発音、P で一時停止</div>
+        <div class="kbd-hint" id="speech-status">キー操作: A〜E / 1〜5 で回答、Space・Enter で次へ（または選択肢表示）、S で発音、P で一時停止</div>
 
         <div class="feedback hidden" id="feedback"></div>
+        <div class="autonext-bar hidden" id="autonext-bar">
+          <span id="autonext-text">自動で次の問題へ進みます…</span>
+          <button class="btn btn-secondary btn-xs" id="btn-cancel-autonext">ここで止める</button>
+        </div>
         <div class="row-actions">
           <button class="btn btn-primary hidden" id="btn-next">次の問題へ</button>
         </div>
@@ -237,10 +339,69 @@
     </div>
   </section>
 
+  <!-- DASHBOARD TAB -->
+  <section id="tab-dash" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <label class="lbl" style="margin:0;">全1900語の定着ステータス</label>
+        <button class="btn btn-warn btn-sm" id="btn-dash-start-due">今日の復習を開始</button>
+      </div>
+      <div class="grid-4" style="margin-top:10px;">
+        <div class="kpi-card">
+          <div class="kpi-val green" id="dash-mastered">0</div>
+          <div class="kpi-lbl">定着済み (St.4+)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="dash-learning">0</div>
+          <div class="kpi-lbl">学習中</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val warn" id="dash-due">0</div>
+          <div class="kpi-lbl">復習対象(期限/キュー)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val muted" id="dash-unseen">1900</div>
+          <div class="kpi-lbl">未学習</div>
+        </div>
+      </div>
+      <div class="stacked-bar">
+        <div class="sb-mastered" id="sb-mastered" style="width:0%"></div>
+        <div class="sb-learning" id="sb-learning" style="width:0%"></div>
+        <div class="sb-due" id="sb-due" style="width:0%"></div>
+        <div class="sb-unseen" id="sb-unseen" style="width:100%"></div>
+      </div>
+      <div class="legend-row">
+        <span><i class="legend-dot" style="background:var(--accent-2)"></i>定着済み</span>
+        <span><i class="legend-dot" style="background:var(--accent)"></i>学習中</span>
+        <span><i class="legend-dot" style="background:var(--warn)"></i>復習対象</span>
+        <span><i class="legend-dot" style="background:rgba(148,163,184,.35)"></i>未学習</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="lbl">セクション別ヒートマップ（タップでそのセクションを出題）</label>
+      <div class="sec-map" id="sec-map"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <label class="lbl" style="margin:0;">弱点ワードランキング（上位20語）</label>
+        <div style="display:flex; gap:6px;">
+          <button class="chip active" id="btn-weak-lapses">失敗数順</button>
+          <button class="chip" id="btn-weak-slow">応答時間順</button>
+        </div>
+      </div>
+      <div class="weak-list" id="weak-list"></div>
+      <div class="row-actions">
+        <button class="btn btn-warn btn-sm" id="btn-practice-weak">上位の弱点語を復習キューに追加して開始</button>
+      </div>
+    </div>
+  </section>
+
   <!-- SETUP / REVIEW TAB -->
   <section id="tab-setup" class="hidden">
     <div class="card">
-      <label class="lbl">制限時間（時間切れ＝未定着・復習キュー追加）</label>
+      <label class="lbl">制限時間・セッション数</label>
       <div class="grid-2" style="margin-bottom:12px;">
         <select id="sel-timer-sec">
           <option value="0">制限時間なし</option>
@@ -261,19 +422,54 @@
         </select>
       </div>
 
-      <label class="lbl">出題モード</label>
-      <div style="margin-bottom:12px;">
+      <label class="lbl">出題モード・出題形式</label>
+      <div class="grid-2" style="margin-bottom:12px;">
         <select id="sel-mode">
-          <option value="normal">通常出題（セクション＆難易度）</option>
-          <option value="review">復習キュー優先（期限到来/誤答/未定着）</option>
+          <option value="normal">通常出題（範囲＋期限復習）</option>
+          <option value="review">復習優先（キュー＋忘却期限到来）</option>
+        </select>
+        <select id="sel-quiz-style">
+          <option value="standard">通常（英単語を表示）</option>
+          <option value="listening">リスニング（音だけ出題）</option>
         </select>
       </div>
 
+      <label class="lbl">想起トレーニング＆テンポ設定</label>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label class="lbl" style="font-size:11px; margin-bottom:4px;">選択肢の遅延表示（想起ディレイ）</label>
+          <select id="sel-delay-sec">
+            <option value="0">OFF（即表示）</option>
+            <option value="1.0">1.0秒 遅らせる</option>
+            <option value="1.5">1.5秒 遅らせる（推奨）</option>
+            <option value="2.0">2.0秒 遅らせる</option>
+            <option value="3.0">3.0秒 遅らせる</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" style="font-size:11px; margin-bottom:4px;">正解時の自動次へ（オートネクスト）</label>
+          <select id="sel-autonext-sec">
+            <option value="0">OFF（手動で次へ）</option>
+            <option value="0.6">0.6秒後に自動で次へ</option>
+            <option value="1.0">1.0秒後に自動で次へ</option>
+            <option value="1.5">1.5秒後に自動で次へ</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <div>
+          <div style="font-size:13px; font-weight:700;">出題時に英単語を自動発音する</div>
+          <div class="muted" style="font-size:11.5px;">視覚と聴覚を同時に使い定着率を高めます（リスニング時は常にON）</div>
+        </div>
+        <input type="checkbox" id="chk-auto-speak">
+      </label>
+
       <label class="lbl">難易度バンド（排他選択・セクションを選ぶと解除）</label>
       <div class="grid-3" style="margin-bottom:12px;">
-        <button class="chip active" data-band="1">Band 1 (1-800)</button>
-        <button class="chip active" data-band="2">Band 2 (801-1500)</button>
-        <button class="chip active" data-band="3">Band 3 (1501-1900)</button>
+        <button class="chip" data-band="1">Band 1 (1-800)</button>
+        <button class="chip" data-band="2">Band 2 (801-1500)</button>
+        <button class="chip" data-band="3">Band 3 (1501-1900)</button>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -405,7 +601,8 @@ const STORAGE_KEYS = {
   gsUrl: 't1900_gs_url_v1',
   gsUser: 't1900_gs_user_v1',
   outbox: 't1900_outbox_v1',
-  timerSec: 't1900_timer_sec_v2'
+  timerSec: 't1900_timer_sec_v2',
+  prefs: 't1900_prefs_v6'
 };
 
 function loadReviewMap() {
@@ -422,12 +619,6 @@ function loadReviewMap() {
   return new Map();
 }
 
-function normalizeTimerSec(val) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return 8.0;
-  if (n === 0) return 0;
-  return Math.max(5.0, Math.min(15.0, n));
-}
 function loadHistoryMap() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || 'null');
@@ -437,31 +628,59 @@ function loadHistoryMap() {
   } catch {}
   return new Map();
 }
+
+function loadPrefs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.prefs) || 'null');
+    if (raw && typeof raw === 'object') return raw;
+  } catch {}
+  return {};
+}
+
+function normalizeTimerSec(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return 8.0;
+  if (n === 0) return 0;
+  return Math.max(5.0, Math.min(15.0, n));
+}
+
 const rawSavedTimer = localStorage.getItem(STORAGE_KEYS.timerSec);
 const savedTimer = rawSavedTimer !== null ? normalizeTimerSec(rawSavedTimer) : 8.0;
+const savedPrefs = loadPrefs();
+
 const state = {
   scopeType: 'all', // 'all' | 'band' | 'section'
   bands: new Set([1, 2, 3]),
   sections: new Set(),
   mode: 'normal',
+  quizStyle: savedPrefs.quizStyle === 'listening' ? 'listening' : 'standard',
+  delaySec: Number.isFinite(Number(savedPrefs.delaySec)) ? Number(savedPrefs.delaySec) : 0,
+  autoNextSec: Number.isFinite(Number(savedPrefs.autoNextSec)) ? Number(savedPrefs.autoNextSec) : 0,
+  autoSpeak: Boolean(savedPrefs.autoSpeak),
   sessionId: '',
-  sessionLen: 20,
+  sessionLen: Number.isFinite(Number(savedPrefs.sessionLen)) ? Number(savedPrefs.sessionLen) : 20,
   timerSec: savedTimer,
   sessionCount: 0,
   correctCount: 0,
   streak: 0,
   responseTimesMs: [],
   sessionMisses: [],
-  sessionAskCount: new Map(), // no -> 今セッションでの出題回数
-  sessionCorrectNos: new Set(), // 今セッションで正答した単語のno
+  sessionAskCount: new Map(),
+  sessionCorrectNos: new Set(),
   sessionExhaustedNotice: false,
+  currentSourceTag: 'scope',
   currentQ: null,
   rafId: null,
+  delayTimeoutId: null,
+  delayRemainingMs: 0,
+  inDelay: false,
+  autoNextTimeoutId: null,
   remainingMs: 0,
   lastFrameTime: 0,
   paused: false,
   autoPausedByHidden: false,
   started: false,
+  weakSort: 'lapses', // 'lapses' | 'slow'
   review: loadReviewMap(),
   history: loadHistoryMap(),
   outbox: JSON.parse(localStorage.getItem(STORAGE_KEYS.outbox) || '[]'),
@@ -471,6 +690,17 @@ const state = {
 };
 
 const byNo = new Map(WORDS.map(w => [w.no, w]));
+const byWordLower = new Map(WORDS.map(w => [w.w.toLowerCase(), w]));
+
+function savePrefs() {
+  localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify({
+    quizStyle: state.quizStyle,
+    delaySec: state.delaySec,
+    autoNextSec: state.autoNextSec,
+    autoSpeak: state.autoSpeak,
+    sessionLen: state.sessionLen
+  }));
+}
 
 function cleanMeaning(m) {
   return m
@@ -497,6 +727,39 @@ function jaccard(a, b) {
   return inter / (sa.size + sb.size - inter);
 }
 
+// 類義語・対義語などの関連語を WORDS.m から抽出して解決する
+function extractRelatedWords(target) {
+  const found = [];
+  const seen = new Set([target.no]);
+  const m = target.m || '';
+
+  // 1) 番号参照（例: ⇔ decrease ⇒ 223, ≒ endure ⇒ 824）
+  const reNum = /([⇔≒=])\s*([A-Za-z][A-Za-z\s-]{1,24}?)?\s*⇒\s*(\d+)/g;
+  let match;
+  while ((match = reNum.exec(m)) !== null) {
+    const relType = match[1] === '⇔' ? '対義語' : '類義語';
+    const no = Number(match[3]);
+    const w = byNo.get(no);
+    if (w && !seen.has(w.no)) {
+      seen.add(w.no);
+      found.push({ relType, word: w });
+    }
+  }
+
+  // 2) 番号なしの単語参照（例: ⇔ include を含む, ≒ chance）
+  const reWord = /([⇔≒])\s*([A-Za-z]{2,20})/g;
+  while ((match = reWord.exec(m)) !== null) {
+    const relType = match[1] === '⇔' ? '対義語' : '類義語';
+    const key = match[2].toLowerCase();
+    const w = byWordLower.get(key);
+    if (w && !seen.has(w.no)) {
+      seen.add(w.no);
+      found.push({ relType, word: w });
+    }
+  }
+  return found;
+}
+
 function saveReview() {
   const obj = {};
   state.review.forEach((v, k) => { obj[k] = v; });
@@ -518,7 +781,7 @@ const EBBINGHAUS_INTERVALS_SEC = [
   2592000       // 7: 30日
 ];
 
-function updateLearningHistory(no, isCorrect, responseMs) {
+function updateLearningHistory(no, isCorrect, responseMs, isSlowCorrect = false) {
   const now = Date.now();
   const prev = state.history.get(no) || {
     reps: 0,
@@ -542,15 +805,22 @@ function updateLearningHistory(no, isCorrect, responseMs) {
   let intervalSec = prev.intervalSec || 300;
 
   if (isCorrect) {
-    stage = Math.min(EBBINGHAUS_INTERVALS_SEC.length - 1, stage + 1);
-    const fastBonus = (state.timerSec > 0 && responseMs > 0 && responseMs <= state.timerSec * 400) ? 1.15 : 1.0;
-    ease = Math.min(3.0, ease + 0.08);
-    const base = EBBINGHAUS_INTERVALS_SEC[stage];
-    intervalSec = Math.round(base * (stage >= 2 ? (ease / 2.5) * fastBonus : fastBonus));
+    if (isSlowCorrect) {
+      // ギリギリ正解（黄信号）：ステージを上げず、復習間隔を短めに抑える
+      ease = Math.max(1.5, ease - 0.1);
+      const base = EBBINGHAUS_INTERVALS_SEC[Math.max(1, stage)];
+      intervalSec = Math.max(600, Math.round(base * 0.5));
+    } else {
+      stage = Math.min(EBBINGHAUS_INTERVALS_SEC.length - 1, stage + 1);
+      const fastBonus = (state.timerSec > 0 && responseMs > 0 && responseMs <= state.timerSec * 400) ? 1.15 : 1.0;
+      ease = Math.min(3.0, ease + 0.08);
+      const base = EBBINGHAUS_INTERVALS_SEC[stage];
+      intervalSec = Math.round(base * (stage >= 2 ? (ease / 2.5) * fastBonus : fastBonus));
+    }
   } else {
     stage = 0;
     ease = Math.max(1.3, ease - 0.25);
-    intervalSec = 300; // 5分後に再出題
+    intervalSec = 300;
   }
 
   state.history.set(no, {
@@ -567,20 +837,48 @@ function updateLearningHistory(no, isCorrect, responseMs) {
   });
 }
 
+function isHistoryDue(no, now = Date.now()) {
+  const h = state.history.get(no);
+  return Boolean(h && h.reps > 0 && (h.dueAt || 0) <= now);
+}
+
+function getIntegratedReviewCount(scopePool = WORDS, now = Date.now()) {
+  let count = 0;
+  for (const w of scopePool) {
+    if (state.review.has(w.no) || isHistoryDue(w.no, now)) count++;
+  }
+  return count;
+}
+
 function getLearningPriority(no, now = Date.now()) {
   const h = state.history.get(no);
-  if (!h) return 1000 + Math.random() * 50; // 未学習は高優先
+  if (!h) return 1000 + Math.random() * 50;
   const overdueSec = (now - (h.dueAt || 0)) / 1000;
   const lapseBoost = (h.lapses || 0) * 180;
   const lowAccBoost = h.reps ? ((1 - h.corrects / h.reps) * 240) : 0;
   if (overdueSec >= 0) {
     return 500 + Math.min(overdueSec / 60, 400) + lapseBoost + lowAccBoost + Math.random() * 20;
   }
-  // 期限前でも間隔反復の重み付けで再出題されるようにする
   return Math.max(1, 200 - Math.min(Math.abs(overdueSec) / 300, 180)) + lapseBoost * 0.25 + Math.random() * 15;
 }
+
 function saveOutbox() {
   localStorage.setItem(STORAGE_KEYS.outbox, JSON.stringify(state.outbox));
+}
+
+function clearAutoNext() {
+  if (state.autoNextTimeoutId) {
+    clearTimeout(state.autoNextTimeoutId);
+    state.autoNextTimeoutId = null;
+  }
+  document.getElementById('autonext-bar').classList.add('hidden');
+}
+
+function clearDelayTimer() {
+  if (state.delayTimeoutId) {
+    clearTimeout(state.delayTimeoutId);
+    state.delayTimeoutId = null;
+  }
 }
 
 function stopTimer() {
@@ -590,9 +888,31 @@ function stopTimer() {
   }
 }
 
+function stopAllTimers() {
+  stopTimer();
+  clearDelayTimer();
+  clearAutoNext();
+}
+
 function setPaused(pause, byHidden = false) {
   const q = state.currentQ;
-  if (!q || q.answered || state.timerSec <= 0) return;
+  if (!q || q.answered) return;
+  if (state.inDelay) {
+    if (pause && !state.paused) {
+      state.paused = true;
+      state.autoPausedByHidden = byHidden;
+      clearDelayTimer();
+      document.getElementById('delay-title').textContent = '一時停止中（再開またはタップで表示）';
+    } else if (!pause && state.paused && (!byHidden || state.autoPausedByHidden)) {
+      state.paused = false;
+      state.autoPausedByHidden = false;
+      document.getElementById('delay-title').textContent = '頭の中で意味を思い浮かべてください…';
+      state.delayTimeoutId = setTimeout(revealChoicesNow, Math.max(200, state.delayRemainingMs || 500));
+    }
+    document.getElementById('btn-pause').textContent = state.paused ? '再開' : '一時停止';
+    return;
+  }
+  if (state.timerSec <= 0) return;
   if (pause) {
     if (!state.paused) {
       state.paused = true;
@@ -608,8 +928,7 @@ function setPaused(pause, byHidden = false) {
       state.rafId = requestAnimationFrame(tickTimer);
     }
   }
-  const btn = document.getElementById('btn-pause');
-  btn.textContent = state.paused ? '再開' : '一時停止';
+  document.getElementById('btn-pause').textContent = state.paused ? '再開' : '一時停止';
 }
 
 function updateTimerVisual(remMs, limitMs, isPaused = false) {
@@ -634,7 +953,7 @@ function updateTimerVisual(remMs, limitMs, isPaused = false) {
 
 function tickTimer(now) {
   const q = state.currentQ;
-  if (!q || q.answered || state.paused) { stopTimer(); return; }
+  if (!q || q.answered || state.paused || state.inDelay) { stopTimer(); return; }
   const dt = Math.max(0, now - state.lastFrameTime);
   state.lastFrameTime = now;
   state.remainingMs = Math.max(0, state.remainingMs - dt);
@@ -654,6 +973,7 @@ function startQuestionTimer() {
   state.paused = false;
   state.autoPausedByHidden = false;
   document.getElementById('btn-pause').textContent = '一時停止';
+  document.getElementById('timer-label').textContent = '制限時間（未定着判定・非表示タブで自動停止）';
 
   const numEl = document.getElementById('timer-num');
   const fillEl = document.getElementById('timer-fill');
@@ -674,6 +994,15 @@ function startQuestionTimer() {
   state.rafId = requestAnimationFrame(tickTimer);
 }
 
+function revealChoicesNow() {
+  if (!state.inDelay) return;
+  clearDelayTimer();
+  state.inDelay = false;
+  document.getElementById('delay-box').classList.add('hidden');
+  document.getElementById('choices').classList.remove('hidden');
+  startQuestionTimer();
+}
+
 const MAX_PER_SESSION = 2;
 
 function getScopePool() {
@@ -688,12 +1017,23 @@ function getScopePool() {
   return pool.length ? pool : WORDS;
 }
 
-function getReviewPool(scopePool) {
-  if (state.review.size === 0) return [];
+// SRS期限到来語と復習キューを統合したプールを返す
+function getIntegratedReviewPool(scopePool) {
   const now = Date.now();
-  const duePool = scopePool.filter(w => state.review.has(w.no) && (state.review.get(w.no).dueAt || 0) <= now);
-  if (duePool.length) return duePool;
-  return scopePool.filter(w => state.review.has(w.no));
+  const revDue = [];
+  const histDue = [];
+  const revWait = [];
+  for (const w of scopePool) {
+    const rev = state.review.get(w.no);
+    if (rev) {
+      if ((rev.dueAt || 0) <= now) revDue.push(w);
+      else revWait.push(w);
+    } else if (isHistoryDue(w.no, now)) {
+      histDue.push(w);
+    }
+  }
+  if (revDue.length || histDue.length) return [...revDue, ...histDue];
+  return revWait;
 }
 
 function filterSessionEligible(list, { excludeCorrect = true, maxCount = MAX_PER_SESSION } = {}) {
@@ -715,6 +1055,8 @@ function pickByPriority(list, extraBoostFn = null) {
       if (rev.lastSessionId === state.sessionId) {
         weight *= 0.25;
       }
+    } else if (isHistoryDue(w.no, now)) {
+      weight += 2200;
     }
     const asked = state.sessionAskCount.get(w.no) || 0;
     if (asked === 1) weight *= 0.35;
@@ -758,7 +1100,7 @@ function pickDistractors(target, count, excludeNos) {
 }
 
 function buildQuestion() {
-  stopTimer();
+  stopAllTimers();
   const scopePool = getScopePool();
   const prevNo = state.currentQ?.target?.no;
   let target;
@@ -766,24 +1108,21 @@ function buildQuestion() {
   state.sessionExhaustedNotice = false;
 
   if (state.mode === 'review') {
-    const revPool = getReviewPool(scopePool);
-    // 1) 未正答＆同一セッション2回未満の復習キュー語を最優先
+    const revPool = getIntegratedReviewPool(scopePool);
     let candidates = filterSessionEligible(revPool, { excludeCorrect: true, maxCount: MAX_PER_SESSION });
     if (candidates.length > 1 && prevNo) candidates = candidates.filter(w => w.no !== prevNo);
 
     if (candidates.length > 0) {
       target = pickByPriority(candidates);
-      sourceTag = 'review';
+      sourceTag = state.review.has(target.no) ? 'review' : 'srs_due';
     } else {
-      // 2) キュー語が尽きた場合：同セッション未出題/2回未満のscopePoolから補充
       let fallback = filterSessionEligible(scopePool, { excludeCorrect: true, maxCount: MAX_PER_SESSION });
       if (fallback.length > 1 && prevNo) fallback = fallback.filter(w => w.no !== prevNo);
       if (fallback.length > 0) {
         target = pickByPriority(fallback);
-        sourceTag = '补充';
+        sourceTag = '補充';
         state.sessionExhaustedNotice = true;
       } else {
-        // 3) それでも尽きた場合（極小範囲など）：直前除外でmaxCount緩和
         let relaxed = scopePool.filter(w => w.no !== prevNo);
         if (!relaxed.length) relaxed = scopePool;
         target = pickByPriority(relaxed);
@@ -794,11 +1133,11 @@ function buildQuestion() {
   } else {
     let candidates = filterSessionEligible(scopePool, { excludeCorrect: true, maxCount: MAX_PER_SESSION });
     if (!candidates.length) candidates = scopePool;
-    if (state.review.size > 0 && Math.random() < 0.35) {
-      const revInCand = candidates.filter(w => state.review.has(w.no));
-      const poolToPick = revInCand.length ? revInCand : candidates;
-      const filtered = poolToPick.length > 1 && prevNo ? poolToPick.filter(w => w.no !== prevNo) : poolToPick;
+    const revInCand = candidates.filter(w => state.review.has(w.no) || isHistoryDue(w.no));
+    if (revInCand.length > 0 && Math.random() < 0.35) {
+      const filtered = revInCand.length > 1 && prevNo ? revInCand.filter(w => w.no !== prevNo) : revInCand;
       target = pickByPriority(filtered);
+      sourceTag = state.review.has(target.no) ? 'review' : 'srs_due';
     } else {
       const filtered = candidates.length > 1 && prevNo ? candidates.filter(w => w.no !== prevNo) : candidates;
       target = pickByPriority(filtered);
@@ -817,7 +1156,8 @@ function buildQuestion() {
     isCorrect: false,
     type: 'distractor',
     refNo: d.no,
-    refWord: d.w
+    refWord: d.w,
+    refMeaning: shortMeaning(d.m)
   }));
 
   if (!isNoneAnswer) {
@@ -827,7 +1167,8 @@ function buildQuestion() {
       isCorrect: true,
       type: 'correct',
       refNo: target.no,
-      refWord: target.w
+      refWord: target.w,
+      refMeaning: shortMeaning(target.m)
     };
   }
 
@@ -841,12 +1182,41 @@ function buildQuestion() {
     isCorrect: isNoneAnswer,
     type: 'none',
     refNo: null,
-    refWord: null
+    refWord: null,
+    refMeaning: null
   });
 
-  state.currentQ = { target, isNoneAnswer, options, answered: false };
+  state.currentQ = { target, isNoneAnswer, options, answered: false, wordRevealed: state.quizStyle !== 'listening' };
   renderQuestion();
-  startQuestionTimer();
+
+  // 自動発音（リスニングモード時は常に再生）
+  if (state.quizStyle === 'listening' || state.autoSpeak) {
+    speakCurrentWord();
+  }
+
+  // 想起ディレイ設定がある場合は選択肢を遅らせて表示（ディレイ中は制限時間を減らさない）
+  if (state.delaySec > 0) {
+    state.inDelay = true;
+    state.paused = false;
+    state.delayRemainingMs = state.delaySec * 1000;
+    document.getElementById('choices').classList.add('hidden');
+    document.getElementById('delay-box').classList.remove('hidden');
+    document.getElementById('delay-title').textContent = `頭の中で意味を思い浮かべてください… (${state.delaySec.toFixed(1)}秒)`;
+    document.getElementById('timer-label').textContent = '想起タイム（選択肢表示後にカウントダウン開始）';
+    document.getElementById('timer-num').textContent = '想起中';
+    document.getElementById('timer-num').className = 'timer-num';
+    const fillEl = document.getElementById('timer-fill');
+    fillEl.style.width = '100%';
+    fillEl.className = 'timer-fill delay';
+    document.getElementById('btn-pause').disabled = false;
+    document.getElementById('btn-pause').textContent = '一時停止';
+    state.delayTimeoutId = setTimeout(revealChoicesNow, state.delayRemainingMs);
+  } else {
+    state.inDelay = false;
+    document.getElementById('delay-box').classList.add('hidden');
+    document.getElementById('choices').classList.remove('hidden');
+    startQuestionTimer();
+  }
 }
 
 function renderQuestion() {
@@ -854,11 +1224,26 @@ function renderQuestion() {
   const t = q.target;
   document.getElementById('q-no').textContent = `No. ${t.no}`;
   const askNo = state.sessionAskCount.get(t.no) || 1;
-  const srcLabel = state.mode === 'review' ? (state.currentSourceTag === 'review' ? '復習キュー' : '範囲補充') : '';
+  const srcMap = { review: '復習キュー', srs_due: '期限到来', '補充': '範囲補充', '再周回': '再周回' };
+  const srcLabel = srcMap[state.currentSourceTag] || '';
   document.getElementById('q-tag').textContent = `Band ${t.b} · Sec ${t.s} · ${t.p}${srcLabel ? ` · ${srcLabel}` : ''} · セッション${askNo}回目`;
-  document.getElementById('q-word').textContent = t.w;
+
+  const wordEl = document.getElementById('q-word');
+  const revealBtn = document.getElementById('btn-reveal-word');
+  if (state.quizStyle === 'listening' && !q.wordRevealed) {
+    wordEl.textContent = '🔊 音声を聞いて意味を選択（タップで再再生）';
+    wordEl.classList.add('listening');
+    revealBtn.classList.remove('hidden');
+    revealBtn.disabled = false;
+  } else {
+    wordEl.textContent = t.w;
+    wordEl.classList.remove('listening');
+    revealBtn.classList.add('hidden');
+  }
+
   document.getElementById('feedback').classList.add('hidden');
   document.getElementById('btn-next').classList.add('hidden');
+  document.getElementById('autonext-bar').classList.add('hidden');
   document.getElementById('btn-dont-know').disabled = false;
   document.getElementById('btn-mark-review').disabled = false;
   document.getElementById('btn-mark-review').textContent = '復習に追加';
@@ -877,14 +1262,26 @@ function renderQuestion() {
   updateStatsUI();
 }
 
-function updateReviewSchedule(no, isCorrect) {
+function updateReviewSchedule(no, isCorrect, isSlowCorrect = false) {
   const now = Date.now();
   const prev = state.review.get(no);
   if (isCorrect) {
     if (!prev) return { graduated: false, sameSessionBlocked: false };
+    if (isSlowCorrect) {
+      // ギリギリ正解は連続正解カウントを進めず再確認へ
+      const nextInterval = Math.max(600, prev.intervalSec || 600);
+      state.review.set(no, {
+        streak: prev.streak || 0,
+        intervalSec: nextInterval,
+        dueAt: now + nextInterval * 1000,
+        lapses: prev.lapses || 0,
+        lastSessionId: state.sessionId,
+        lastCorrectSessionId: prev.lastCorrectSessionId || ''
+      });
+      return { graduated: false, sameSessionBlocked: false };
+    }
     const isSameSession = prev.lastCorrectSessionId === state.sessionId;
     if (isSameSession) {
-      // 同一セッション内での2連続正解はカウントせず卒業させない
       const nextInterval = Math.max(300, prev.intervalSec || 300);
       state.review.set(no, {
         streak: Math.min(1, prev.streak || 1),
@@ -927,15 +1324,30 @@ function updateReviewSchedule(no, isCorrect) {
 function finalizeAnswer(idx, reason) {
   const q = state.currentQ;
   if (!q || q.answered) return;
+  if (state.inDelay) {
+    clearDelayTimer();
+    state.inDelay = false;
+    document.getElementById('delay-box').classList.add('hidden');
+    document.getElementById('choices').classList.remove('hidden');
+  }
   q.answered = true;
+  q.wordRevealed = true;
   stopTimer();
   document.getElementById('btn-pause').disabled = true;
+  document.getElementById('btn-reveal-word').classList.add('hidden');
+
+  // リスニングモード時は回答後にスペルを表示
+  const wordEl = document.getElementById('q-word');
+  wordEl.textContent = q.target.w;
+  wordEl.classList.remove('listening');
 
   const elapsed = state.timerSec > 0
     ? Math.max(0, Math.round(state.timerSec * 1000 - state.remainingMs))
     : 0;
 
+  // 残り時間25%未満での正解は「ギリギリ正解（黄信号）」とみなす
   let isCorrect = false;
+  let isSlowCorrect = false;
   let selectedType = reason;
   let headline = '';
   let fbClass = 'ng';
@@ -945,8 +1357,15 @@ function finalizeAnswer(idx, reason) {
     isCorrect = chosen.isCorrect;
     selectedType = chosen.type;
     if (isCorrect) {
-      headline = '正解！';
-      fbClass = 'ok';
+      const ratioRem = state.timerSec > 0 ? (state.remainingMs / (state.timerSec * 1000)) : 1;
+      isSlowCorrect = state.timerSec > 0 && ratioRem < 0.25;
+      if (isSlowCorrect) {
+        headline = `正解！（応答 ${(elapsed / 1000).toFixed(1)}秒：定着が浅いため復習間隔を短めに設定）`;
+        fbClass = 'slow-ok';
+      } else {
+        headline = state.timerSec > 0 ? `正解！（${(elapsed / 1000).toFixed(1)}秒）` : '正解！';
+        fbClass = 'ok';
+      }
     } else {
       headline = '不正解（復習キューへ）';
       fbClass = 'ng';
@@ -965,20 +1384,20 @@ function finalizeAnswer(idx, reason) {
 
   state.sessionCount += 1;
   state.responseTimesMs.push(elapsed);
-  updateLearningHistory(q.target.no, isCorrect, elapsed);
+  updateLearningHistory(q.target.no, isCorrect, elapsed, isSlowCorrect);
   let graduated = false;
   let sameSessionBlocked = false;
   if (isCorrect) {
     state.correctCount += 1;
     state.streak += 1;
     state.sessionCorrectNos.add(q.target.no);
-    const res = updateReviewSchedule(q.target.no, true);
+    const res = updateReviewSchedule(q.target.no, true, isSlowCorrect);
     graduated = res.graduated;
     sameSessionBlocked = res.sameSessionBlocked;
   } else {
     state.streak = 0;
     state.sessionCorrectNos.delete(q.target.no);
-    updateReviewSchedule(q.target.no, false);
+    updateReviewSchedule(q.target.no, false, false);
     if (!state.sessionMisses.some(w => w.no === q.target.no)) {
       state.sessionMisses.push(q.target);
     }
@@ -994,25 +1413,63 @@ function finalizeAnswer(idx, reason) {
   });
   document.getElementById('btn-dont-know').disabled = true;
 
+  // 他の選択肢の元単語（意味付き）
   const refItems = q.options
     .map((o, i) => ({ o, i }))
     .filter(x => x.o.type === 'distractor' && x.o.refNo)
-    .map(x => `${labels[x.i]}: ${escapeHtml(x.o.refWord)} (No.${x.o.refNo})`);
+    .map(x => `<div class="ref-item">${labels[x.i]}: <strong>${escapeHtml(x.o.refWord)}</strong> (No.${x.o.refNo}) — ${escapeHtml(x.o.refMeaning)}</div>`);
 
-  const exhaustedNote = (state.mode === 'review' && state.sessionExhaustedNotice) ? ' ／ 復習キューの未消化語が尽きたため選択範囲から補充中' : '';
+  // 類義語・対義語の自動展開
+  const related = extractRelatedWords(q.target);
+  const relHtml = related.length ? `
+    <div class="rel-box">
+      <div class="rel-title">関連語ネットワーク（セットで記憶）</div>
+      ${related.map(r => `
+        <div class="rel-item">
+          <div>
+            <span class="rel-tag">${r.relType}</span>
+            <strong>No.${r.word.no} ${escapeHtml(r.word.w)}</strong>：${escapeHtml(shortMeaning(r.word.m))}
+          </div>
+          <button class="btn btn-secondary btn-xs" data-speak-word="${escapeHtml(r.word.w)}">🔊</button>
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  const exhaustedNote = (state.mode === 'review' && state.sessionExhaustedNotice) ? ' ／ 復習対象が尽きたため選択範囲から補充中' : '';
   const extraNote = (graduated ? ' ／ 別セッションで2連続正解・復習キューから卒業！' : (sameSessionBlocked ? ' ／ 同一セッション内の2連続正解は卒業対象外（別セッションで再確認）' : '')) + exhaustedNote;
   const fb = document.getElementById('feedback');
-  fb.classList.remove('hidden', 'ok', 'ng', 'timeout');
+  fb.classList.remove('hidden', 'ok', 'slow-ok', 'ng', 'timeout');
   fb.classList.add(fbClass);
   fb.innerHTML = `
     <strong>${escapeHtml(headline + extraNote)}</strong><br>
     正答の意味（No.${q.target.no} ${escapeHtml(q.target.w)}）：${escapeHtml(q.target.m)}
-    ${refItems.length ? `<div class="ref-list">他の選択肢の元単語：${refItems.join(' / ')}</div>` : ''}
+    ${relHtml}
+    ${refItems.length ? `<div class="ref-list"><div style="font-weight:700;margin-bottom:3px;">他の選択肢の元単語：</div>${refItems.join('')}</div>` : ''}
   `;
-  document.getElementById('btn-next').textContent =
+
+  fb.querySelectorAll('[data-speak-word]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      clearAutoNext();
+      speakText(btn.dataset.speakWord);
+    });
+  });
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.textContent =
     (state.sessionLen > 0 && state.sessionCount >= state.sessionLen) ? '結果サマリーを見る' : '次の問題へ';
-  document.getElementById('btn-next').classList.remove('hidden');
+  nextBtn.classList.remove('hidden');
   updateStatsUI();
+
+  // 正解時（通常正解のみ・ギリギリ正解や誤答時は解説確認のため停止）のオートネクスト
+  if (isCorrect && !isSlowCorrect && state.autoNextSec > 0) {
+    document.getElementById('autonext-text').textContent = `${state.autoNextSec.toFixed(1)}秒後に自動で次へ進みます…`;
+    document.getElementById('autonext-bar').classList.remove('hidden');
+    state.autoNextTimeoutId = setTimeout(() => {
+      clearAutoNext();
+      goNextQuestion();
+    }, state.autoNextSec * 1000);
+  }
 
   enqueueAndSyncLog({
     timestamp: new Date().toISOString(),
@@ -1029,8 +1486,17 @@ function finalizeAnswer(idx, reason) {
   });
 }
 
+function goNextQuestion() {
+  clearAutoNext();
+  if (state.sessionLen > 0 && state.sessionCount >= state.sessionLen) {
+    showSummaryScreen();
+    return;
+  }
+  buildQuestion();
+}
+
 function showSummaryScreen() {
-  stopTimer();
+  stopAllTimers();
   state.started = false;
   document.getElementById('quiz-area').classList.add('hidden');
   document.getElementById('start-screen').classList.add('hidden');
@@ -1054,6 +1520,133 @@ function showSummaryScreen() {
     ).join('');
   }
   document.getElementById('btn-review-missed').disabled = state.sessionMisses.length === 0;
+}
+
+// ダッシュボード描画
+function renderDashboard() {
+  const now = Date.now();
+  let mastered = 0, learning = 0, due = 0, unseen = 0;
+  const secStats = Array.from({ length: maxSec }, (_, i) => ({
+    sec: i + 1, total: 0, mastered: 0, learning: 0, due: 0
+  }));
+
+  for (const w of WORDS) {
+    const st = secStats[w.s - 1];
+    st.total++;
+    const inRev = state.review.has(w.no);
+    const h = state.history.get(w.no);
+    if (inRev || (h && h.reps > 0 && (h.dueAt || 0) <= now)) {
+      due++;
+      st.due++;
+    } else if (!h || !h.reps) {
+      unseen++;
+    } else if ((h.stage || 0) >= 4) {
+      mastered++;
+      st.mastered++;
+    } else {
+      learning++;
+      st.learning++;
+    }
+  }
+
+  const total = WORDS.length || 1;
+  document.getElementById('dash-mastered').textContent = mastered;
+  document.getElementById('dash-learning').textContent = learning;
+  document.getElementById('dash-due').textContent = due;
+  document.getElementById('dash-unseen').textContent = unseen;
+
+  document.getElementById('sb-mastered').style.width = `${(mastered / total * 100).toFixed(2)}%`;
+  document.getElementById('sb-learning').style.width = `${(learning / total * 100).toFixed(2)}%`;
+  document.getElementById('sb-due').style.width = `${(due / total * 100).toFixed(2)}%`;
+  document.getElementById('sb-unseen').style.width = `${(unseen / total * 100).toFixed(2)}%`;
+
+  const dashDueBtn = document.getElementById('btn-dash-start-due');
+  dashDueBtn.textContent = `今日の復習を開始 (${due}語)`;
+  dashDueBtn.disabled = due === 0;
+
+  // セクション別ヒートマップ
+  const mapEl = document.getElementById('sec-map');
+  mapEl.innerHTML = '';
+  secStats.forEach(s => {
+    const start = (s.sec - 1) * 100 + 1;
+    const end = Math.min(s.sec * 100, 1900);
+    const mPct = (s.mastered / s.total * 100).toFixed(1);
+    const lPct = (s.learning / s.total * 100).toFixed(1);
+    const dPct = (s.due / s.total * 100).toFixed(1);
+    const tile = document.createElement('button');
+    tile.className = 'sec-tile';
+    tile.innerHTML = `
+      <div class="sec-tile-top">
+        <span>Sec ${s.sec}</span>
+        <span style="color:${s.due > 0 ? 'var(--warn)' : 'var(--accent-2)'}">${s.due > 0 ? `復習${s.due}` : `${Math.round(Number(mPct))}%`}</span>
+      </div>
+      <div class="sec-tile-sub">${start}–${end} · 定着${s.mastered}</div>
+      <div class="sec-mini-bar">
+        <div class="sb-mastered" style="width:${mPct}%"></div>
+        <div class="sb-learning" style="width:${lPct}%"></div>
+        <div class="sb-due" style="width:${dPct}%"></div>
+      </div>
+    `;
+    tile.addEventListener('click', () => {
+      state.scopeType = 'section';
+      state.bands.clear();
+      state.sections = new Set([s.sec]);
+      state.mode = 'normal';
+      document.getElementById('sel-mode').value = 'normal';
+      syncScopeChipsUI();
+      document.querySelector('.tab-btn[data-tab="quiz"]').click();
+      showStartScreen();
+    });
+    mapEl.appendChild(tile);
+  });
+
+  // 弱点ワードランキング
+  renderWeakList();
+}
+
+function getWeakWordsList() {
+  const items = [];
+  state.history.forEach((h, no) => {
+    if (!h || !h.reps) return;
+    const w = byNo.get(no);
+    if (!w) return;
+    items.push({ w, h });
+  });
+  if (state.weakSort === 'lapses') {
+    items.sort((a, b) => (b.h.lapses - a.h.lapses) || ((a.h.corrects / a.h.reps) - (b.h.corrects / b.h.reps)) || (b.h.avgMs - a.h.avgMs));
+    return items.filter(x => x.h.lapses > 0).slice(0, 20);
+  } else {
+    items.sort((a, b) => (b.h.avgMs - a.h.avgMs) || (b.h.lapses - a.h.lapses));
+    return items.filter(x => x.h.avgMs > 0).slice(0, 20);
+  }
+}
+
+function renderWeakList() {
+  const list = getWeakWordsList();
+  const el = document.getElementById('weak-list');
+  const practiceBtn = document.getElementById('btn-practice-weak');
+  if (!list.length) {
+    el.innerHTML = '<div class="muted" style="padding:10px 2px;">まだ該当するデータがありません。クイズを進めると弱点ワードが自動で集計されます。</div>';
+    practiceBtn.disabled = true;
+    return;
+  }
+  practiceBtn.disabled = false;
+  el.innerHTML = list.map(({ w, h }) => {
+    const acc = Math.round((h.corrects / h.reps) * 100);
+    const sec = h.avgMs ? (h.avgMs / 1000).toFixed(1) + 's' : '-';
+    return `
+      <div class="weak-row">
+        <div>
+          <strong>No.${w.no} ${escapeHtml(w.w)}</strong>
+          <div class="muted" style="font-size:11.5px;">${escapeHtml(shortMeaning(w.m))}</div>
+        </div>
+        <div class="weak-meta">
+          <div style="color:${h.lapses > 0 ? 'var(--warn)' : 'var(--text)'}; font-weight:700;">失敗 ${h.lapses}回 · 正答${acc}%</div>
+          <div>平均 ${sec}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function enqueueAndSyncLog(entry) {
@@ -1122,16 +1715,35 @@ function updateStatsUI() {
   } else if (state.scopeType === 'section' && state.sections.size) {
     scopeLabel = `Sec ${[...state.sections].sort((a,b)=>a-b).join(',')}`;
   }
-  const bandLabel = scopeLabel;
-  const secLabel = '';
+  const scopePool = getScopePool();
+  const integratedDue = getIntegratedReviewCount(scopePool);
+  const allDue = getIntegratedReviewCount(WORDS);
+
   document.getElementById('pill-mode').textContent = (state.mode === 'review' ? '復習 ' : '') + scopeLabel;
   document.getElementById('pill-score').textContent = `正答 ${state.correctCount}/${state.sessionCount}`;
   document.getElementById('pill-streak').textContent = `連続 ${state.streak}`;
-  document.getElementById('pill-queue').textContent = `復習待ち ${state.review.size}`;
+  const qPill = document.getElementById('pill-queue');
+  qPill.textContent = `復習対象 ${integratedDue}`;
+  qPill.classList.toggle('warn', integratedDue > 0);
 
   const timerText = state.timerSec > 0 ? `${state.timerSec.toFixed(1)}秒（時間切れ＝未定着）` : '制限時間なし';
+  const opts = [];
+  if (state.quizStyle === 'listening') opts.push('リスニング出題');
+  if (state.delaySec > 0) opts.push(`想起ディレイ ${state.delaySec.toFixed(1)}秒`);
+  if (state.autoSpeak && state.quizStyle !== 'listening') opts.push('自動発音ON');
+  if (state.autoNextSec > 0) opts.push(`自動次へ ${state.autoNextSec.toFixed(1)}秒`);
+
   document.getElementById('start-summary').innerHTML =
-    `制限時間：${timerText}<br>選択肢：日本語4つ＋「この中にない」（約1/3）<br>条件：${escapeHtml((state.mode === 'review' ? '復習優先 · ' : '') + bandLabel + ' / ' + secLabel)}`;
+    `制限時間：${timerText}<br>条件：${escapeHtml((state.mode === 'review' ? '復習優先 · ' : '') + scopeLabel)}` +
+    (opts.length ? `<br>オプション：${escapeHtml(opts.join(' / '))}` : '');
+
+  const dueBanner = document.getElementById('due-banner');
+  if (allDue > 0) {
+    dueBanner.classList.remove('hidden');
+    document.getElementById('due-banner-text').textContent = `今日の復習対象：${allDue}語（キュー ${state.review.size}語＋忘却期限到来）`;
+  } else {
+    dueBanner.classList.add('hidden');
+  }
 }
 
 function updateReviewUI() {
@@ -1154,7 +1766,7 @@ function escapeHtml(s) {
 }
 
 function showStartScreen() {
-  stopTimer();
+  stopAllTimers();
   state.started = false;
   document.getElementById('start-screen').classList.remove('hidden');
   document.getElementById('quiz-area').classList.add('hidden');
@@ -1163,6 +1775,7 @@ function showStartScreen() {
 }
 
 function startSession() {
+  stopAllTimers();
   state.sessionId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   state.started = true;
   state.sessionCount = 0;
@@ -1179,15 +1792,26 @@ function startSession() {
   buildQuestion();
 }
 
-function speakCurrentWord() {
+function startDueReviewSession() {
+  state.mode = 'review';
+  state.scopeType = 'all';
+  state.bands = new Set([1, 2, 3]);
+  state.sections.clear();
+  document.getElementById('sel-mode').value = 'review';
+  syncScopeChipsUI();
+  document.querySelector('.tab-btn[data-tab="quiz"]').click();
+  startSession();
+}
+
+function speakText(text) {
   const statusEl = document.getElementById('speech-status');
-  if (!state.currentQ) return;
+  if (!text) return;
   if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
     statusEl.textContent = 'このブラウザは音声読み上げ（SpeechSynthesis）に非対応です。';
     return;
   }
   try {
-    const u = new SpeechSynthesisUtterance(state.currentQ.target.w);
+    const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
     u.onerror = () => { statusEl.textContent = '音声再生に失敗しました（端末のTTS設定をご確認ください）。'; };
     speechSynthesis.cancel();
@@ -1197,10 +1821,21 @@ function speakCurrentWord() {
   }
 }
 
+function speakCurrentWord() {
+  if (!state.currentQ) return;
+  speakText(state.currentQ.target.w);
+}
+
+// 初期UI反映
 document.getElementById('gas-code').value = GAS_SCRIPT_CODE;
 document.getElementById('gs-url').value = state.gsUrl;
 document.getElementById('gs-user').value = state.gsUser;
 document.getElementById('sel-timer-sec').value = String(state.timerSec);
+document.getElementById('sel-session-len').value = String(state.sessionLen);
+document.getElementById('sel-quiz-style').value = state.quizStyle;
+document.getElementById('sel-delay-sec').value = String(state.delaySec);
+document.getElementById('sel-autonext-sec').value = String(state.autoNextSec);
+document.getElementById('chk-auto-speak').checked = state.autoSpeak;
 if (state.gsUrl) setSyncStatus(`設定済み（未送信キュー ${state.outbox.length}件）`, 'ok');
 
 document.addEventListener('visibilitychange', () => {
@@ -1214,10 +1849,14 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const tab = btn.dataset.tab;
-    ['quiz', 'setup', 'gsheet'].forEach(t => {
+    ['quiz', 'dash', 'setup', 'gsheet'].forEach(t => {
       document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
     });
-    if (tab !== 'quiz') setPaused(true, false);
+    if (tab !== 'quiz') {
+      setPaused(true, false);
+      clearAutoNext();
+    }
+    if (tab === 'dash') renderDashboard();
   });
 });
 
@@ -1289,15 +1928,23 @@ syncScopeChipsUI();
 
 document.getElementById('btn-apply-setup').addEventListener('click', () => {
   state.mode = document.getElementById('sel-mode').value;
+  state.quizStyle = document.getElementById('sel-quiz-style').value;
+  state.delaySec = Number(document.getElementById('sel-delay-sec').value) || 0;
+  state.autoNextSec = Number(document.getElementById('sel-autonext-sec').value) || 0;
+  state.autoSpeak = document.getElementById('chk-auto-speak').checked;
   state.sessionLen = Number(document.getElementById('sel-session-len').value);
   state.timerSec = normalizeTimerSec(document.getElementById('sel-timer-sec').value);
   localStorage.setItem(STORAGE_KEYS.timerSec, String(state.timerSec));
+  savePrefs();
   document.querySelector('.tab-btn[data-tab="quiz"]').click();
   showStartScreen();
 });
 
 document.getElementById('btn-start').addEventListener('click', startSession);
 document.getElementById('btn-restart').addEventListener('click', startSession);
+document.getElementById('btn-start-due').addEventListener('click', startDueReviewSession);
+document.getElementById('btn-dash-start-due').addEventListener('click', startDueReviewSession);
+
 document.getElementById('btn-review-missed').addEventListener('click', () => {
   state.mode = 'review';
   document.getElementById('sel-mode').value = 'review';
@@ -1308,20 +1955,36 @@ document.getElementById('btn-pause').addEventListener('click', () => {
   setPaused(!state.paused, false);
 });
 
+document.getElementById('delay-box').addEventListener('click', () => {
+  if (state.paused) state.paused = false;
+  revealChoicesNow();
+});
+
+document.getElementById('q-word').addEventListener('click', () => {
+  if (state.quizStyle === 'listening' && state.currentQ && !state.currentQ.wordRevealed) {
+    speakCurrentWord();
+  }
+});
+
+document.getElementById('btn-reveal-word').addEventListener('click', () => {
+  if (!state.currentQ) return;
+  state.currentQ.wordRevealed = true;
+  const wordEl = document.getElementById('q-word');
+  wordEl.textContent = state.currentQ.target.w;
+  wordEl.classList.remove('listening');
+  document.getElementById('btn-reveal-word').classList.add('hidden');
+});
+
 document.getElementById('btn-dont-know').addEventListener('click', () => {
   finalizeAnswer(null, 'dont_know');
 });
 
-document.getElementById('btn-next').addEventListener('click', () => {
-  if (state.sessionLen > 0 && state.sessionCount >= state.sessionLen) {
-    showSummaryScreen();
-    return;
-  }
-  buildQuestion();
-});
+document.getElementById('btn-next').addEventListener('click', goNextQuestion);
+document.getElementById('btn-cancel-autonext').addEventListener('click', clearAutoNext);
 
 document.getElementById('btn-mark-review').addEventListener('click', () => {
   if (!state.currentQ) return;
+  clearAutoNext();
   updateReviewSchedule(state.currentQ.target.no, false);
   saveReview();
   updateStatsUI();
@@ -1334,7 +1997,31 @@ document.getElementById('btn-clear-review').addEventListener('click', () => {
   updateStatsUI();
 });
 
-document.getElementById('btn-speak').addEventListener('click', speakCurrentWord);
+document.getElementById('btn-speak').addEventListener('click', () => {
+  clearAutoNext();
+  speakCurrentWord();
+});
+
+// ダッシュボード 弱点ソート＆集中復習
+document.getElementById('btn-weak-lapses').addEventListener('click', () => {
+  state.weakSort = 'lapses';
+  document.getElementById('btn-weak-lapses').classList.add('active');
+  document.getElementById('btn-weak-slow').classList.remove('active');
+  renderWeakList();
+});
+document.getElementById('btn-weak-slow').addEventListener('click', () => {
+  state.weakSort = 'slow';
+  document.getElementById('btn-weak-slow').classList.add('active');
+  document.getElementById('btn-weak-lapses').classList.remove('active');
+  renderWeakList();
+});
+document.getElementById('btn-practice-weak').addEventListener('click', () => {
+  const list = getWeakWordsList();
+  if (!list.length) return;
+  list.forEach(({ w }) => updateReviewSchedule(w.no, false));
+  saveReview();
+  startDueReviewSession();
+});
 
 document.getElementById('btn-gs-test').addEventListener('click', async () => {
   const url = document.getElementById('gs-url').value.trim();
@@ -1385,14 +2072,21 @@ document.addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
   const choiceMap = { a: 0, b: 1, c: 2, d: 3, e: 4, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
 
-  if (!q.answered && key in choiceMap) {
+  if (state.inDelay && (key === ' ' || key === 'enter')) {
+    e.preventDefault();
+    revealChoicesNow();
+    return;
+  }
+
+  if (!q.answered && !state.inDelay && key in choiceMap) {
     e.preventDefault();
     finalizeAnswer(choiceMap[key], 'choice');
   } else if (q.answered && (key === ' ' || key === 'enter')) {
     e.preventDefault();
-    document.getElementById('btn-next').click();
+    goNextQuestion();
   } else if (key === 's') {
     e.preventDefault();
+    clearAutoNext();
     speakCurrentWord();
   } else if (!q.answered && key === 'p') {
     e.preventDefault();
